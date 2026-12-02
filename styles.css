@@ -1,5 +1,5 @@
-/* Thuyền và biển – Tổ 3 (bản 15 slide, cảnh biển vẽ bằng canvas trong js/scene.js)
- * Bảng màu: biển đêm, sóng, bọt sóng, đèn thuyền, bão lòng.
+/* Dương phụ hành – Tổ 3 (15 slide, cảnh vẽ bằng canvas trong js/scene.js)
+ * Phong cách thuỷ mặc trên lụa: chàm đêm, giấy dó, vàng đèn, đỏ son (dấu triện).
  * Cỡ chữ dùng pt. Slide 1280x720.
  */
 
@@ -14,23 +14,22 @@
 @import url('vendor/fonts/bvp/700.css');
 
 :root {
-  --abyss: #0d2433;
-  --abyss-2: #133246;
-  --tide: #1d5a6b;
-  --foam: #eef4f1;
-  --mist: #a9c2c8;
-  --lantern: #f2b65a;
-  --ember: #e0674c;
+  --abyss: #0a1120;      /* chàm đêm */
+  --abyss-2: #111b2e;
+  --tide: #34506a;
+  --foam: #f1ead8;       /* giấy dó */
+  --mist: #b9bfc6;
+  --lantern: #e8b860;    /* ánh đèn */
+  --ember: #d2543a;      /* đỏ son */
 
   --heading-font: "Lora", Georgia, serif;
   --body-font: "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
   --text-size: 20pt;
   --pad-x: 64px;
-  --radius: 14px;
+  --radius: 6px;
 }
 
 /* ---------- Nền & chữ ---------- */
-.reveal-viewport { background: var(--abyss); }
 .reveal { font-family: var(--body-font); font-size: 32px; color: var(--foam); }
 .reveal strong, .reveal b { font-weight: 700; }
 .reveal em { font-style: italic; }
@@ -80,23 +79,15 @@
   padding-top: 18px;
   min-height: 0;
 }
+/* Tiêu đề: nét bút lông đỏ son nhạt dần sang vàng */
 .reveal .slides section > h2 {
   position: relative;
   z-index: 1;
   flex-shrink: 0;
   padding-bottom: 12px;
-  background: linear-gradient(var(--lantern), var(--lantern)) left bottom / 72px 3px no-repeat;
+  background: linear-gradient(90deg, var(--ember), var(--lantern) 55%, rgba(232,184,96,0)) left bottom / 150px 3px no-repeat;
 }
 
-/* Cảnh vẽ phủ toàn slide, nằm dưới chữ */
-.scene {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-}
 .reveal .slides section > .footer-note {
   position: absolute;
   left: var(--pad-x);
@@ -104,9 +95,10 @@
   z-index: 1;
   font-size: 11.5pt;
   color: var(--mist);
+  max-width: 1100px;
 }
 
-/* ---------- Cảnh biển nền (canvas) ---------- */
+/* ---------- Cảnh nền (canvas) ---------- */
 html, body { background: var(--abyss); }
 .reveal-viewport { background: transparent; }
 #sea { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; }
@@ -116,6 +108,19 @@ canvas[data-mini] { display: block; }
 /* Phần tử được "morph" giữa hai slide (reveal.js Auto-Animate) */
 .reveal span[data-id] { display: inline-block; }
 
+/* Dấu triện đỏ son */
+.seal {
+  display: inline-grid; place-items: center;
+  width: 58px; height: 58px; flex-shrink: 0;
+  border: 3px solid var(--ember); border-radius: 6px;
+  color: var(--ember); background: rgba(210,84,58,.08);
+  font: 700 15pt/1.05 var(--heading-font); text-align: center;
+  transform: rotate(-4deg);
+  box-shadow: inset 0 0 0 2px rgba(210,84,58,.25);
+}
+section.present .seal.stamp { animation: stamp .6s cubic-bezier(.3,1.6,.5,1) both; animation-delay: var(--d, .2s); }
+@keyframes stamp { from { opacity: 0; transform: rotate(-4deg) scale(2.2); } to { opacity: 1; transform: rotate(-4deg) scale(1); } }
+
 /* ---------- Đồ hoạ chung ---------- */
 .glow { animation: glow 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.08); } }
@@ -124,7 +129,7 @@ canvas[data-mini] { display: block; }
 
 /* Nét vẽ tự hiện ra */
 .draw { stroke-dasharray: var(--len, 1200); stroke-dashoffset: var(--len, 1200); }
-section.present .draw { animation: draw 2.4s ease-out forwards; animation-delay: var(--d, .2s); }
+section.present .draw { animation: draw 2.6s ease-out forwards; animation-delay: var(--d, .2s); }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 
 /* ---------- Hiệu ứng xuất hiện khi vào slide ---------- */
@@ -133,52 +138,56 @@ section.present .in-left  { animation: inLeft .8s cubic-bezier(.2,.7,.2,1) both;
 section.present .in-right { animation: inRight .8s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
 section.present .in-zoom  { animation: inZoom .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d, 0s); }
 section.present .in-fade  { animation: inFade 1.2s ease both; animation-delay: var(--d, 0s); }
+/* Mực loang: chữ hiện ra từ vệt mờ */
+section.present .in-ink   { animation: inInk 1.4s ease-out both; animation-delay: var(--d, 0s); }
 @keyframes inUp    { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
 @keyframes inLeft  { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
 @keyframes inRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes inZoom  { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
 @keyframes inFade  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes inInk   { from { opacity: 0; filter: blur(10px); letter-spacing: .06em; } to { opacity: 1; filter: none; letter-spacing: 0; } }
 
 .reveal .fragment.rise { opacity: 0; transform: translateY(14px); transition: all .5s ease; }
 .reveal .fragment.rise.visible { opacity: 1; transform: none; }
 
 /* ---------- Slide 1: mở đầu ---------- */
-#title .kicker { font-size: 18pt; color: var(--lantern); font-weight: 500; margin-bottom: 16px; }
-#title h1 { font-size: 50pt; line-height: 1.15; max-width: 760px; }
+#title .kicker { font-size: 18pt; color: var(--lantern); font-weight: 500; margin-bottom: 16px; display: flex; align-items: center; gap: 16px; }
+#title h1 { font-size: 46pt; line-height: 1.15; max-width: 800px; }
 #title .poem-cite {
   margin-top: 24px;
   font-family: var(--heading-font);
   font-style: italic;
-  font-size: 24pt;
-  border-left: 3px solid var(--lantern);
+  font-size: 23pt;
+  border-left: 3px solid var(--ember);
   padding-left: 18px;
   line-height: 1.5;
 }
+#title .poem-cite small { display: block; font-size: 16pt; color: var(--mist); }
 #title .meta { margin-top: 22px; font-size: 18pt; color: var(--mist); }
-#title .content { justify-content: flex-start; padding-top: 70px; }
+#title .content { justify-content: flex-start; padding-top: 50px; }
 
 /* ---------- Slide 2: thành viên ---------- */
 .maker {
   display: flex; align-items: center; gap: 26px;
-  border: 1px solid rgba(242,182,90,.55);
-  background: rgba(19,50,70,.75);
+  border: 1px solid rgba(232,184,96,.55);
+  background: rgba(10,17,32,.78);
   border-radius: var(--radius);
   padding: 22px 28px;
   max-width: 640px;
 }
-.maker canvas { width: 120px; height: 84px; flex-shrink: 0; border-radius: 10px; }
+.maker canvas { width: 120px; height: 84px; flex-shrink: 0; border-radius: 4px; }
 .maker .label { font-size: 16pt; color: var(--mist); }
 .maker .name { font-family: var(--heading-font); font-size: 34pt; font-weight: 700; color: var(--lantern); line-height: 1.2; }
 .reveal .helpers-title { margin: 34px 0 0; font-size: 18pt; color: var(--mist); }
 .helpers { display: flex; flex-wrap: wrap; gap: 12px 14px; margin-top: 14px; max-width: 1000px; }
 .helper {
   display: inline-flex; align-items: center; gap: 10px;
-  border: 1px solid rgba(169,194,200,.3);
+  border: 1px solid rgba(185,191,198,.3);
   border-radius: 999px;
   padding: 8px 18px 8px 12px;
-  background: rgba(13,36,51,.6);
+  background: rgba(10,17,32,.65);
 }
-.helper svg { width: 26px; height: 20px; }
+.helper svg { width: 18px; height: 26px; }
 .helper p { font-size: 18pt; font-family: var(--heading-font); font-weight: 600; }
 
 /* ---------- Danh sách thông tin ---------- */
@@ -186,59 +195,60 @@ section.present .in-fade  { animation: inFade 1.2s ease both; animation-delay: v
 .fact-list li {
   padding: 10px 0 10px 38px;
   position: relative;
-  border-bottom: 1px solid rgba(169,194,200,.18);
+  border-bottom: 1px solid rgba(185,191,198,.16);
 }
 .fact-list li:last-child { border-bottom: 0; }
-.fact-list li .dot {
-  position: absolute; left: 0; top: 18px;
-  width: 22px; height: 12px;
-}
+.fact-list li .dot { position: absolute; left: 0; top: 18px; width: 22px; height: 12px; }
 .fact-list li p { font-size: 19pt; }
 
 .panel {
-  background: rgba(19,50,70,.78);
-  border: 1px solid rgba(169,194,200,.22);
+  background: rgba(10,17,32,.8);
+  border: 1px solid rgba(185,191,198,.22);
   border-radius: var(--radius);
   padding: 20px 24px;
 }
-.panel.warm { border-color: rgba(242,182,90,.55); }
-.panel.deep { background: rgba(6,14,20,.78); backdrop-filter: blur(3px); }
-
-/* ---------- Ảnh tác giả ---------- */
-.portrait { margin: 0 auto; width: 300px; }
-.portrait .frame, .portrait figcaption { animation: floaty 6s ease-in-out infinite; }
-@keyframes floaty { 0%, 100% { transform: translateY(0) rotate(-1.5deg); } 50% { transform: translateY(-8px) rotate(1deg); } }
-.portrait .frame {
-  position: relative; overflow: hidden;
-  border: 10px solid #f3ead8; border-bottom-width: 12px;
-  border-radius: 6px;
-  box-shadow: 0 0 0 2px var(--lantern), 0 18px 40px rgba(0,0,0,.55), 0 0 60px rgba(242,182,90,.18);
-}
-.portrait img { display: block; width: 100%; height: auto; filter: sepia(.25) contrast(1.05); animation: kenburns 14s ease-in-out infinite alternate; }
-@keyframes kenburns { from { transform: scale(1.02); } to { transform: scale(1.1) translateY(-6px); } }
-.portrait .shine {
-  position: absolute; inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255,248,225,.35) 50%, transparent 65%);
-  transform: translateX(-120%); animation: shine 5.5s ease-in-out 1.2s infinite;
-}
-@keyframes shine { 0% { transform: translateX(-120%); } 35%, 100% { transform: translateX(120%); } }
-.portrait figcaption { margin-top: 12px; text-align: center; font-family: var(--heading-font); font-size: 22pt; font-style: italic; color: var(--lantern); }
-.portrait figcaption small { display: block; font: 500 13pt var(--body-font); font-style: normal; color: var(--mist); }
+.panel.warm { border-color: rgba(232,184,96,.55); }
+.panel.deep { background: rgba(5,9,18,.8); backdrop-filter: blur(3px); }
 .panel h3 { margin-bottom: 8px; }
 
-/* ---------- Bài thơ ---------- */
-.poem { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 50px; }
-.poem .stanza { margin-bottom: 14px; }
-.poem .stanza p { font-family: var(--heading-font); font-size: 18pt; line-height: 1.5; }
-.poem .stanza.quiet p { color: var(--mist); font-style: italic; }
-.poem .stanza.final p {
-  color: var(--lantern); font-weight: 600; font-size: 21pt;
-  text-shadow: 0 0 18px rgba(242,182,90,.35);
+/* ---------- Tranh cuộn (slide tác giả) ---------- */
+.scroll { margin: 0 auto; width: 300px; }
+.scroll .rod { height: 14px; border-radius: 7px; background: linear-gradient(#6b4a30, #2e1d12); margin: 0 -14px; box-shadow: 0 4px 10px rgba(0,0,0,.5); position: relative; }
+.scroll .rod::before, .scroll .rod::after { content: ""; position: absolute; top: -3px; width: 12px; height: 20px; border-radius: 4px; background: #b08b52; }
+.scroll .rod::before { left: -6px; } .scroll .rod::after { right: -6px; }
+.scroll .paper {
+  position: relative; padding: 12px; background: #e6dcc3;
+  box-shadow: 0 18px 40px rgba(0,0,0,.55);
+  transform-origin: top center;
 }
-.poem .stanza.final { border-left: 3px solid var(--lantern); padding-left: 14px; margin-top: 6px; }
+section.present .scroll .paper { animation: unroll 1.4s cubic-bezier(.3,.7,.2,1) both; animation-delay: .4s; }
+@keyframes unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+.scroll canvas { width: 276px; height: 360px; display: block; }
+.scroll .seal { position: absolute; right: 18px; bottom: 18px; width: 44px; height: 44px; font-size: 11pt; background: rgba(230,220,195,.85); }
+.scroll figcaption { margin-top: 12px; text-align: center; font-family: var(--heading-font); font-size: 21pt; font-style: italic; color: var(--lantern); }
+.scroll figcaption small { display: block; font: 500 12pt var(--body-font); font-style: normal; color: var(--mist); }
+
+/* ---------- Văn bản bài thơ ---------- */
+.poem3 { display: grid; grid-template-columns: 1fr 1.2fr 0.95fr; gap: 0 20px; margin: 0 -24px; }
+.poem3 .col h3 { font-size: 14pt; letter-spacing: .08em; text-transform: uppercase; color: var(--lantern); margin-bottom: 8px; font-family: var(--body-font); }
+.poem3 .stanza { margin-bottom: 14px; }
+.poem3 .stanza p { font-family: var(--heading-font); font-size: 14.5pt; line-height: 1.55; white-space: nowrap; }
+.poem3 .col.dn .stanza p { font-family: var(--body-font); font-size: 13pt; line-height: 1.75; color: var(--foam); }
+.poem3 .last { color: var(--lantern); font-weight: 600; text-shadow: 0 0 16px rgba(232,184,96,.35); }
+.poem3 .col { border-left: 2px solid rgba(185,191,198,.18); padding-left: 14px; }
+
+/* Slide tác giả: 5 ý dài, thu nhỏ chữ cho vừa */
+#author .fact-list li { padding: 7px 0 7px 34px; }
+#author .fact-list li p { font-size: 16.5pt; }
+#author .fact-list li .dot { top: 15px; }
+
+/* Slide liên hệ: câu thơ trích không bị xuống dòng */
+#connect .panel h3 { font-size: 17pt; }
+#connect .verse-mid { font-size: 17pt !important; }
+.poem3 .col.tho { border-left-color: rgba(210,84,58,.6); }
 
 .verse-big { font-family: var(--heading-font); font-size: 36pt !important; line-height: 1.4 !important; }
-.verse-mid { font-family: var(--heading-font); font-size: 25pt !important; line-height: 1.5 !important; }
+.verse-mid { font-family: var(--heading-font); font-size: 24pt !important; line-height: 1.5 !important; }
 
 .reveal mark {
   background: none;
@@ -248,53 +258,54 @@ section.present .in-fade  { animation: inFade 1.2s ease both; animation-delay: v
 }
 .reveal mark.ember { color: var(--ember); border-color: var(--ember); }
 
-/* ---------- Mạch cảm xúc ---------- */
+/* ---------- Mạch thơ ---------- */
 .flow-chart { position: relative; height: 400px; }
 .flow-chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .flow-chart canvas.flow-ride { position: absolute; left: -40px; top: -130px; width: 1232px; height: 540px; pointer-events: none; }
-.flow-label { position: absolute; width: 200px; }
+.flow-label { position: absolute; width: 210px; }
 .flow-label .lines { font-size: 13pt; font-weight: 600; color: var(--lantern); }
-.flow-label h3 { font-size: 19pt; color: var(--foam); margin: 2px 0; }
-.flow-label p.desc { font-size: 14.5pt; color: var(--mist); }
+.flow-label h3 { font-size: 18pt; color: var(--foam); margin: 2px 0; }
+.flow-label p.desc { font-size: 14pt; color: var(--mist); }
 .flow-label.peak .lines, .flow-label.peak h3 { color: var(--ember); }
 
 /* ---------- Từ khoá ---------- */
 .word-card {
-  display: grid; grid-template-columns: 200px 1fr; gap: 22px; align-items: start;
-  padding: 12px 0; border-bottom: 1px solid rgba(169,194,200,.18);
+  display: grid; grid-template-columns: 190px 1fr; gap: 22px; align-items: start;
+  padding: 11px 0; border-bottom: 1px solid rgba(185,191,198,.16);
 }
 .word-card:last-child { border-bottom: 0; }
-.word-card .w { font-family: var(--heading-font); font-style: italic; font-weight: 600; font-size: 26pt; color: var(--lantern); line-height: 1.2; }
+.word-card .w { font-family: var(--heading-font); font-style: italic; font-weight: 600; font-size: 25pt; color: var(--lantern); line-height: 1.2; }
 .word-card .w.ember { color: var(--ember); }
-.word-card p { font-size: 18.5pt; }
+.word-card .w small { display: block; font: 500 12.5pt var(--body-font); color: var(--mist); font-style: normal; margin-top: 2px; }
+.word-card p { font-size: 17.5pt; }
 
-/* ---------- Tăng cấp & cung bậc ---------- */
+/* ---------- Tương phản & cung bậc ---------- */
 .grow { display: grid; grid-template-columns: 1fr 70px 1fr; gap: 10px; align-items: end; }
 .grow figure { margin: 0; }
-.grow canvas { width: 530px; height: 120px; display: block; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+.grow canvas { width: 530px; height: 170px; display: block; border-radius: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.45); border: 1px solid rgba(232,184,96,.3); }
 .grow figcaption { margin-top: 8px; }
-.grow .arrow { color: var(--lantern); font-size: 30pt; text-align: center; padding-bottom: 50px; font-family: var(--heading-font); }
-.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: end; margin-top: 26px; }
-.level { border-radius: var(--radius); padding: 14px 16px; background: rgba(19,50,70,.85); border: 1px solid rgba(169,194,200,.22); }
-.level h3 { font-size: 18pt; color: var(--foam); margin-bottom: 4px; }
-.level p { font-size: 14.5pt; color: var(--mist); }
-.level.l1 { min-height: 110px; }
-.level.l2 { min-height: 135px; }
-.level.l3 { min-height: 160px; border-color: rgba(224,103,76,.7); }
+.grow .arrow { width: 70px; height: 40px; align-self: center; margin-bottom: 30px; }
+.levels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; align-items: end; margin-top: 18px; }
+.level { border-radius: var(--radius); padding: 12px 16px; background: rgba(10,17,32,.86); border: 1px solid rgba(185,191,198,.22); }
+.level h3 { font-size: 17pt; color: var(--foam); margin-bottom: 4px; }
+.level p { font-size: 14pt; color: var(--mist); }
+.level.l1 { min-height: 96px; }
+.level.l2 { min-height: 112px; }
+.level.l3 { min-height: 128px; border-color: rgba(210,84,58,.7); }
 .level.l3 h3 { color: var(--ember); }
-.level.l4 { min-height: 185px; border-color: rgba(242,182,90,.7); }
+.level.l4 { min-height: 144px; border-color: rgba(232,184,96,.7); }
 .level.l4 h3 { color: var(--lantern); }
 
 /* ---------- Ô nhỏ ---------- */
 .art-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.art-item { border-left: 3px solid var(--tide); padding: 4px 0 4px 14px; }
+.art-item { border-left: 3px solid var(--ember); padding: 4px 0 4px 14px; }
 .art-item h3 { font-size: 17pt; margin-bottom: 2px; }
 .art-item p { font-size: 15pt; color: var(--foam); }
 
-canvas.mini { width: 150px; height: 120px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+canvas.mini { width: 150px; height: 120px; border-radius: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.35); border: 1px solid rgba(232,184,96,.3); }
 
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
-.chip { border-top: 3px solid var(--lantern); background: rgba(19,50,70,.8); border-radius: 0 0 12px 12px; padding: 12px 14px; }
+.chip { border-top: 3px solid var(--ember); background: rgba(10,17,32,.82); border-radius: 0 0 6px 6px; padding: 12px 14px; }
 .chip p { font-size: 15.5pt; }
 
 /* ---------- Tổng kết ---------- */
@@ -303,10 +314,11 @@ canvas.mini { width: 150px; height: 120px; border-radius: 12px; box-shadow: 0 6p
 .mindmap .core svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mindmap .core canvas.porthole { position: absolute; left: 40px; top: 40px; width: 300px; height: 300px; border-radius: 50%; }
 .mindmap .core p {
-  position: absolute; top: 68px; left: 0; right: 0;
+  position: absolute; top: 74px; left: 0; right: 0;
   font-family: var(--heading-font); font-size: 19pt; line-height: 1.35; text-align: center;
-  text-shadow: 0 2px 10px rgba(0,0,0,.9);
+  text-shadow: 0 2px 10px rgba(0,0,0,.95);
 }
+.mindmap .core p small { display: block; font-size: 14pt; font-style: italic; color: var(--lantern); margin-top: 4px; }
 .mindmap .branch h3 { font-size: 19pt; margin: 14px 0 4px; }
 .mindmap .branch h3:first-child { margin-top: 0; }
 .mindmap .branch p { font-size: 16pt; }
@@ -319,38 +331,36 @@ canvas.mini { width: 150px; height: 120px; border-radius: 12px; box-shadow: 0 6p
 /* Hiệu ứng vào slide áp dụng cho phần tử SVG: lấy tâm của chính phần tử */
 svg .in-up, svg .in-left, svg .in-right, svg .in-zoom, svg .in-fade { transform-box: fill-box; transform-origin: center; }
 
-/* Slide 7: dấu ngoặc kép “đóng lại” */
-.close-quote { display: inline-block; color: var(--lantern); }
-section.present .close-quote { animation: quoteSnap .7s cubic-bezier(.3,1.6,.5,1) both; animation-delay: .55s; }
+/* Slide 7: chữ "Nam nhân" đóng dấu xuống như con triện */
+.snap { display: inline-block; }
+section.present .snap { animation: quoteSnap .7s cubic-bezier(.3,1.6,.5,1) both; animation-delay: 1.5s; }
 @keyframes quoteSnap { from { transform: translateY(-30px) scale(2.2); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* Slide 8: câu thơ tiếp theo chờ sẵn, sẽ morph sang slide 9 */
+/* Slide 8: phần câu thơ còn lại chờ sẵn, sẽ morph sang slide 9 */
 .reveal p.teaser {
-  align-self: flex-end; margin: 14px 90px 0 0;
-  font-family: var(--heading-font); font-style: italic; font-size: 17pt; color: var(--mist); opacity: .7;
+  align-self: flex-start; margin: 14px 0 0 0;
+  font-family: var(--heading-font); font-style: italic; font-size: 18pt; color: var(--mist); opacity: .75;
 }
-#line-1 .content { padding-top: 0; }
-#line-1 .panel.deep { margin-top: 200px; }
 
 /* ---------- Câu hỏi củng cố ---------- */
 .quiz { position: relative; min-height: 420px; }
 .quiz .q { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .5s, transform .5s, visibility 0s .5s; }
 .quiz .q.active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s, transform .5s; }
 .quiz .q-num { font-size: 15pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--lantern); }
-.reveal .quiz .q-text { font-family: var(--heading-font); font-size: 27pt; line-height: 1.3; margin: 6px 0 24px; max-width: 1080px; }
+.reveal .quiz .q-text { font-family: var(--heading-font); font-size: 26pt; line-height: 1.3; margin: 6px 0 24px; max-width: 1080px; }
 .quiz .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 22px; }
 .quiz .opt {
   display: flex; align-items: center; gap: 16px; cursor: pointer; user-select: none;
-  background: rgba(13,36,51,.85); border: 2px solid rgba(169,194,200,.3); border-radius: 16px;
+  background: rgba(10,17,32,.86); border: 2px solid rgba(185,191,198,.3); border-radius: 8px;
   padding: 14px 20px; transition: transform .25s, opacity .4s, border-color .3s, background .3s, box-shadow .3s;
 }
-.quiz .opt:hover { transform: translateY(-3px); border-color: rgba(242,182,90,.7); }
+.quiz .opt:hover { transform: translateY(-3px); border-color: rgba(232,184,96,.7); }
 .quiz .opt b {
-  flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%;
+  flex-shrink: 0; width: 46px; height: 46px; border-radius: 6px;
   display: grid; place-items: center; font: 700 18pt var(--heading-font);
   background: var(--tide); color: var(--foam);
 }
-.quiz .opt span { font-size: 19pt; }
+.quiz .opt span { font-size: 18.5pt; line-height: 1.3; }
 .quiz .q.active .opt { animation: optIn .55s cubic-bezier(.2,.7,.2,1) both; }
 .quiz .q.active .opt:nth-child(2) { animation-delay: .1s; }
 .quiz .q.active .opt:nth-child(3) { animation-delay: .2s; }
@@ -359,8 +369,8 @@ section.present .close-quote { animation: quoteSnap .7s cubic-bezier(.3,1.6,.5,1
 .quiz .opt.picked { border-color: var(--foam); }
 .quiz .q.revealed .opt { opacity: .4; }
 .quiz .q.revealed .opt.correct {
-  opacity: 1; border-color: var(--lantern); background: rgba(242,182,90,.18);
-  box-shadow: 0 0 0 4px rgba(242,182,90,.18), 0 0 40px rgba(242,182,90,.35);
+  opacity: 1; border-color: var(--lantern); background: rgba(232,184,96,.18);
+  box-shadow: 0 0 0 4px rgba(232,184,96,.18), 0 0 40px rgba(232,184,96,.35);
   animation: rightPop .6s cubic-bezier(.3,1.6,.5,1) both;
 }
 .quiz .q.revealed .opt.correct b { background: var(--lantern); color: var(--abyss); }
@@ -368,30 +378,20 @@ section.present .close-quote { animation: quoteSnap .7s cubic-bezier(.3,1.6,.5,1
 .quiz .q.revealed .opt.picked:not(.correct) b { background: var(--ember); }
 @keyframes rightPop { from { transform: scale(.94); } to { transform: scale(1.03); } }
 @keyframes shake { 0%, 100% { transform: none; } 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
-.quiz .hint { opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .6s; border-left: 4px solid var(--lantern); padding: 14px 20px; background: rgba(13,36,51,.85); border-radius: 0 14px 14px 0; max-width: 1060px; }
+.quiz .hint { opacity: 0; transform: translateY(16px); transition: opacity .6s, transform .6s; border-left: 4px solid var(--lantern); padding: 14px 20px; background: rgba(10,17,32,.86); border-radius: 0 8px 8px 0; max-width: 1060px; }
 .quiz .q.revealed .hint { opacity: 1; transform: none; }
 .quiz .hint p { font-size: 20pt; }
 .quiz-dots { position: absolute; top: 58px; right: 80px; z-index: 2; display: flex; gap: 10px; }
 .quiz-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--mist); transition: all .4s; }
 .quiz-dots i.done { background: var(--mist); }
-.quiz-dots i.on { background: var(--lantern); border-color: var(--lantern); transform: scale(1.3); box-shadow: 0 0 14px rgba(242,182,90,.7); }
+.quiz-dots i.on { background: var(--lantern); border-color: var(--lantern); transform: scale(1.3); box-shadow: 0 0 14px rgba(232,184,96,.7); }
 
-/* ---------- Tia chớp (lớp sáng phủ màn hình, dịu để không chói) ---------- */
-#lightning {
-  position: fixed; inset: 0; z-index: 30; pointer-events: none;
-  background: rgba(220,232,255,.6); opacity: 0;
-}
-#lightning.on { animation: strike 1.1s ease-out; }
-@keyframes strike {
-  0% { opacity: 0; } 4% { opacity: .7; } 9% { opacity: .1; } 14% { opacity: .5; } 40% { opacity: 0; } 100% { opacity: 0; }
-}
-
-.reveal .progress { color: var(--lantern); height: 4px; }
+.reveal .progress { color: var(--ember); height: 4px; }
 .reveal .controls { color: var(--lantern); }
 .reveal .slide-number {
   top: 16px; right: 18px; left: auto; bottom: auto;
-  background: rgba(13,36,51,.6); color: var(--mist);
+  background: rgba(10,17,32,.6); color: var(--mist);
   font: 500 13px/1 var(--body-font); padding: 6px 10px; border-radius: 999px;
 }
 .reveal .slide-number a { color: var(--mist); text-decoration: none; }
-.print-pdf #lightning, .print-pdf #sea { display: none; }
+.print-pdf #sea { display: none; }

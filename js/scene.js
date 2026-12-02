@@ -1,10 +1,12 @@
 /*
- * Cảnh biển vẽ bằng canvas cho cả bài "Thuyền và biển" (không dùng ảnh).
+ * Cảnh vẽ bằng canvas cho bài "Dương phụ hành" (Cao Bá Quát). Không dùng ảnh.
+ * Phong cách: tranh thuỷ mặc trên lụa – trời chàm, núi mực, sương, trăng, biển đêm.
  *
- * - Nền chung <canvas id="sea"> nằm sau mọi slide. Mỗi slide khai báo data-scene="tên cảnh".
- *   Khi chuyển slide, mọi thông số (màu trời, chân trời, trăng, mặt trời, sóng, con thuyền,
- *   mưa, bão) được nội suy dần: cảnh "morph" sang cảnh mới.
- * - Thuyền nổi theo chính mặt sóng: độ cao và góc nghiêng lấy từ con sóng dưới mũi và đuôi.
+ * - Nền chung <canvas id="sea"> nằm sau mọi slide. Mỗi slide khai báo data-scene hoặc dùng id.
+ *   Khi chuyển slide, mọi thông số (màu trời, trăng, núi, sương, sóng, con tàu Tây, thuyền người Nam,
+ *   gió, mưa bụi) được nội suy dần: cảnh "morph" sang cảnh mới.
+ * - Tàu Tây (có đôi vợ chồng ngồi ở đuôi tàu) và thuyền người Nam (có người ngồi lẻ loi, đèn le lói)
+ *   cùng nổi theo mặt sóng: độ cao và góc nghiêng lấy từ con sóng dưới mũi và đuôi.
  * - Khung tranh nhỏ: <canvas data-mini="tên" width="..." height="...">.
  * - Thuyền chạy theo đường cong: <canvas class="flow-ride" data-path="#id-đường">.
  */
@@ -28,27 +30,27 @@
 
   /* ---------- Thông số mặc định của một cảnh ---------- */
   const BASE = {
-    sky0: '#050f18', sky1: '#0b2233', sky2: '#16384a', sky3: '#2a5a6c',
+    sky0: '#070b16', sky1: '#101a2e', sky2: '#1d2c45', sky3: '#3a4a63',
     horizon: 0.72,
-    moonX: 0.81, moonY: 0.23, moonR: 50, moonA: 0,
+    moonX: 0.8, moonY: 0.22, moonR: 46, moonA: 0,
     sunX: 0.7, sunY: 0.95, sunR: 60, sunA: 0,
-    stars: 0, clouds: 0.35, cloud: '#2a4557', cloudLit: '#8fa5b0', cloudSpeed: 6,
-    seaFar: '#3a6b7d', seaNear: '#04121b', crest: '#9cc3cf', crestA: 0.35,
-    amp: 14, wave: 300, speed: 1, sharp: 1.8, foam: 0,
-    glow: '#fff4d6', glowA: 0, glowX: 0.8,
-    boatX: 0.74, boatZ: 0.4, boatLen: 200, boatA: 1, boatDir: 1, lantern: 0, boatDark: 0,
-    gullA: 0, gull: '#e6eef0', gullY: 0.08,
-    rain: 0, storm: 0,
-    shade: 0, veil: 0,
-    heartA: 0, heartX: 0.1, heartY: 0.33,
-    labelA: 0, pier: 0, tower: 0, flare: 0,
+    stars: 0, clouds: 0.3, cloud: '#1a2438', cloudLit: '#8a96aa', cloudSpeed: 5,
+    mountA: 0, mountH: 1, mount: '#0b1322', mountFar: '#2a3a55',
+    mist: 0.3, mistC: '#8d9bb0',
+    seaFar: '#33435d', seaNear: '#050a13', crest: '#c9d3e0', crestA: 0.3,
+    amp: 10, wave: 300, speed: 0.8, sharp: 1.8,
+    glow: '#f4ecd2', glowA: 0, glowX: 0.8,
+    shipA: 0, shipX: 0.85, shipZ: 0.25, shipLen: 220, shipLight: 1, couple: 1, shipDark: 0.1,
+    boatA: 1, boatX: 0.6, boatZ: 0.5, boatLen: 160, boatDir: 1, lantern: 0.6, figure: 1, boatDark: 0.2,
+    gullA: 0, gull: '#e8e2d0', gullY: 0.1,
+    drizzle: 0, wind: 0, dunes: 0,
+    shade: 0, veil: 0, labelA: 0,
     morph: 1.8
   };
 
   const COLOR_KEYS = Object.keys(BASE).filter((k) => typeof BASE[k] === 'string');
   const NUM_KEYS = Object.keys(BASE).filter((k) => typeof BASE[k] === 'number' && k !== 'morph');
 
-  // Chuyển cấu hình (màu dạng #hex) thành trạng thái số để nội suy.
   function toState(cfg) {
     const o = Object.assign({}, BASE, cfg);
     const s = {};
@@ -71,8 +73,6 @@
     const p = Math.pow(u, 1.75);
     return { y: hy + (H * 1.03 - hy) * p + 1, s: 0.05 + 0.95 * p, u };
   }
-  // Độ nhô của mặt sóng tại x (px, dương là nhô lên). Ba thành phần: sóng chính nhọn đỉnh,
-  // sóng dài chạy nhanh hơn, sóng lăn tăn ngược chiều.
   function lift(P, x, t, s, u) {
     const X = x / Math.max(s, 0.16);
     const k = TAU / P.wave;
@@ -83,7 +83,6 @@
     h += 0.14 * Math.min(1, s * 2) * (2 * Math.pow((Math.sin(X * k * 2.1 + t * sp * 1.45 + ph * 3.1) + 1) / 2, 1.4) - 1);
     return P.amp * s * h;
   }
-  // Trạng thái nổi của thuyền ở độ sâu z, vị trí x.
   function float(P, H, x, z, len, t) {
     const R = row(P, H, z);
     const half = len * 0.42;
@@ -93,7 +92,45 @@
     return { y: (yb + yf + 2 * yc) / 4, a: Math.atan2(yf - yb, half * 2), s: R.s };
   }
 
-  /* ---------- Trời, trăng, mặt trời, sao, mây ---------- */
+  /* ---------- Lụa: vân sợi mờ phủ lên toàn cảnh ---------- */
+  let silkTex = null;
+  function silk() {
+    if (silkTex) return silkTex;
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d');
+    const r = rng(7);
+    // Sợi lụa ngắn, đứt quãng và rất mờ (sợi dài, đậm sẽ thành lưới ô vuông)
+    for (let i = 0; i < 700; i++) {
+      const light = r() < 0.5;
+      g.fillStyle = light ? `rgba(255,246,220,${0.006 + r() * 0.012})` : `rgba(0,0,0,${0.01 + r() * 0.016})`;
+      const x = r() * 256, y = r() * 256, l = 20 + r() * 70;
+      if (r() < 0.65) g.fillRect(x, y, l, 0.7); else g.fillRect(x, y, 0.7, l);
+    }
+    for (let i = 0; i < 400; i++) {
+      g.fillStyle = `rgba(255,240,210,${r() * 0.03})`;
+      g.fillRect(r() * 256, r() * 256, 1 + r() * 2, 1);
+    }
+    silkTex = c;
+    return c;
+  }
+  const patterns = new WeakMap();
+  function drawSilk(ctx, V) {
+    let p = patterns.get(ctx);
+    if (!p) { p = ctx.createPattern(silk(), 'repeat'); patterns.set(ctx, p); }
+    ctx.fillStyle = p;
+    ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+  }
+  function drawVignette(ctx, V) {
+    const cx = (V.x0 + V.x1) / 2, cy = (V.y0 + V.y1) / 2;
+    const r = Math.hypot(V.x1 - V.x0, V.y1 - V.y0) / 2;
+    const g = ctx.createRadialGradient(cx, cy, r * 0.45, cx, cy, r);
+    g.addColorStop(0, 'rgba(3,5,10,0)'); g.addColorStop(1, 'rgba(3,5,10,.55)');
+    ctx.fillStyle = g;
+    ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0);
+  }
+
+  /* ---------- Trời, trăng, mặt trời, sao, mây mực ---------- */
   function drawSky(ctx, P, W, H, V) {
     const hy = H * P.horizon;
     const g = ctx.createLinearGradient(0, 0, 0, hy);
@@ -108,13 +145,17 @@
   function drawMoon(ctx, P, W, H) {
     if (P.moonA < 0.01) return;
     const x = P.moonX * W, y = P.moonY * H, r = P.moonR, A = P.moonA;
-    let g = ctx.createRadialGradient(x, y, r * 0.8, x, y, r * 5);
-    g.addColorStop(0, `rgba(246,237,210,${0.3 * A})`); g.addColorStop(1, 'rgba(246,237,210,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - r * 5, y - r * 5, r * 10, r * 10);
+    let g = ctx.createRadialGradient(x, y, r * 0.9, x, y, r * 6);
+    g.addColorStop(0, `rgba(244,236,210,${0.28 * A})`); g.addColorStop(0.35, `rgba(244,236,210,${0.08 * A})`);
+    g.addColorStop(1, 'rgba(244,236,210,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+    // Quầng trăng mờ
+    ctx.strokeStyle = `rgba(244,236,210,${0.07 * A})`; ctx.lineWidth = r * 0.5;
+    ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, TAU); ctx.stroke();
     g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-    g.addColorStop(0, `rgba(255,251,240,${A})`); g.addColorStop(1, `rgba(228,214,176,${A})`);
+    g.addColorStop(0, `rgba(255,252,240,${A})`); g.addColorStop(1, `rgba(232,220,186,${A})`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-    ctx.fillStyle = `rgba(170,152,112,${0.28 * A})`;
+    ctx.fillStyle = `rgba(170,156,120,${0.22 * A})`;
     [[0.3, -0.25, 0.2], [-0.32, 0.22, 0.14], [0.12, 0.42, 0.1], [-0.15, -0.38, 0.08]].forEach(([dx, dy, rr]) => {
       ctx.beginPath(); ctx.ellipse(x + dx * r, y + dy * r, rr * r, rr * r * 0.85, 0, 0, TAU); ctx.fill();
     });
@@ -124,12 +165,12 @@
     if (P.sunA < 0.01) return;
     const x = P.sunX * W, y = P.sunY * H, r = P.sunR, A = P.sunA;
     let g = ctx.createRadialGradient(x, y, r * 0.6, x, y, r * 6);
-    g.addColorStop(0, `rgba(255,196,120,${0.55 * A})`); g.addColorStop(0.4, `rgba(255,150,90,${0.18 * A})`);
-    g.addColorStop(1, 'rgba(255,150,90,0)');
+    g.addColorStop(0, `rgba(255,196,120,${0.5 * A})`); g.addColorStop(0.4, `rgba(240,140,90,${0.16 * A})`);
+    g.addColorStop(1, 'rgba(240,140,90,0)');
     ctx.fillStyle = g; ctx.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
     g = ctx.createRadialGradient(x, y - r * 0.2, r * 0.1, x, y, r);
-    g.addColorStop(0, `rgba(255,250,225,${A})`); g.addColorStop(0.7, `rgba(255,205,120,${A})`);
-    g.addColorStop(1, `rgba(255,160,85,${A})`);
+    g.addColorStop(0, `rgba(255,246,220,${A})`); g.addColorStop(0.7, `rgba(244,160,96,${A})`);
+    g.addColorStop(1, `rgba(214,84,58,${A})`);
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
   }
 
@@ -137,16 +178,15 @@
     if (P.stars < 0.01) return;
     const hy = H * P.horizon;
     for (const s of stars) {
-      const y = s.y * hy * 0.92;
-      const a = P.stars * (0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * s.v + s.ph))) * (1 - y / hy * 0.6);
+      const y = s.y * hy * 0.85;
+      const a = P.stars * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(t * s.v + s.ph))) * (1 - y / hy * 0.7);
       ctx.fillStyle = `rgba(246,240,220,${a})`;
       const x = V.x0 + s.x * (V.x1 - V.x0);
       ctx.beginPath(); ctx.arc(x, y, s.r, 0, TAU); ctx.fill();
-      if (s.r > 1.5) { ctx.fillRect(x - s.r * 3, y - 0.4, s.r * 6, 0.8); ctx.fillRect(x - 0.4, y - s.r * 3, 0.8, s.r * 6); }
     }
   }
 
-  // Mỗi đám mây là nhiều cụm bông chồng lên nhau, phía trên được chiếu sáng.
+  // Mây kiểu vệt mực loang: các cụm bông bị dẹt theo chiều ngang
   function drawClouds(ctx, P, H, V, t, clouds) {
     if (P.clouds < 0.01) return;
     const hy = H * P.horizon;
@@ -157,113 +197,320 @@
       const cy = c.y * hy;
       for (const p of c.puffs) {
         const px = cx + p.dx * w, py = cy + p.dy * c.h, pr = p.r * c.h;
-        const g = ctx.createRadialGradient(px, py - pr * 0.35, pr * 0.1, px, py, pr);
-        g.addColorStop(0, css(P.cloudLit, 0.3 * P.clouds * c.a));
-        g.addColorStop(0.5, css(P.cloud, 0.34 * P.clouds * c.a));
+        ctx.save();
+        ctx.translate(px, py); ctx.scale(2.4, 0.5);
+        const g = ctx.createRadialGradient(0, -pr * 0.3, pr * 0.1, 0, 0, pr);
+        g.addColorStop(0, css(P.cloudLit, 0.22 * P.clouds * c.a));
+        g.addColorStop(0.5, css(P.cloud, 0.32 * P.clouds * c.a));
         g.addColorStop(1, css(P.cloud, 0));
         ctx.fillStyle = g;
-        ctx.fillRect(px - pr, py - pr, pr * 2, pr * 2);
+        ctx.fillRect(-pr, -pr, pr * 2, pr * 2);
+        ctx.restore();
       }
     }
   }
 
-  /* ---------- Thuyền buồm ---------- */
-  // Hệ toạ độ riêng: dài 200, mũi thuyền ở bên phải, mực nước ở y = 0.
-  function drawBoat(ctx, o) {
-    const dark = o.dark || 0, t = o.t;
-    const shade = (c, k) => css(mixc(c, [8, 18, 26], k));
-    // Bọt nước quanh thân
-    ctx.fillStyle = `rgba(230,240,240,${0.18 * (1 - dark * 0.5)})`;
-    ctx.beginPath(); ctx.ellipse(4, 4, 104, 7, 0, 0, TAU); ctx.fill();
-    // Thân
-    ctx.beginPath();
-    ctx.moveTo(-96, -26);
-    ctx.quadraticCurveTo(0, -16, 106, -40);
-    ctx.quadraticCurveTo(86, 4, 40, 17);
-    ctx.quadraticCurveTo(-40, 24, -86, 8);
-    ctx.quadraticCurveTo(-97, -6, -96, -26);
-    ctx.closePath();
-    let g = ctx.createLinearGradient(0, -30, 0, 22);
-    g.addColorStop(0, shade([206, 92, 62], dark * 0.6)); g.addColorStop(1, shade([110, 36, 24], dark * 0.6));
-    ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.strokeStyle = `rgba(60,20,14,${0.45})`; ctx.lineWidth = 1.6;
-    [-8, 2].forEach((d) => { ctx.beginPath(); ctx.moveTo(-100, -26 + 12 + d); ctx.quadraticCurveTo(0, -14 + 12 + d, 110, -40 + 22 + d); ctx.stroke(); });
-    ctx.fillStyle = shade([40, 52, 60], dark * 0.4);
-    ctx.fillRect(-110, 6, 230, 30);
-    ctx.restore();
-    ctx.strokeStyle = shade([240, 196, 122], dark * 0.55); ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-96, -26); ctx.quadraticCurveTo(0, -16, 106, -40); ctx.stroke();
-    // Cột buồm, sào ngang
-    ctx.strokeStyle = shade([92, 62, 44], dark * 0.5); ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.moveTo(14, -22); ctx.lineTo(14, -232); ctx.stroke();
-    ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.moveTo(12, -40); ctx.lineTo(-86, -44); ctx.stroke();
-    // Buồm chính (phía sau cột) và buồm mũi, phồng nhẹ theo gió
-    const b = 7 * Math.sin(t * 1.3) + (o.wind || 0) * 10;
-    ctx.beginPath();
-    ctx.moveTo(10, -226); ctx.lineTo(10, -46);
-    ctx.quadraticCurveTo(-36, -40, -84, -48);
-    ctx.quadraticCurveTo(-58 - b, -132, 10, -226);
-    g = ctx.createLinearGradient(10, 0, -84, 0);
-    g.addColorStop(0, shade([250, 246, 236], dark * 0.55)); g.addColorStop(1, shade([200, 196, 182], dark * 0.6));
-    ctx.fillStyle = g; ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.strokeStyle = 'rgba(90,90,80,.16)'; ctx.lineWidth = 1.2;
-    for (let y = -200; y < -50; y += 28) { ctx.beginPath(); ctx.moveTo(12, y); ctx.lineTo(-90, y + 10); ctx.stroke(); }
-    ctx.restore();
-    ctx.beginPath();
-    ctx.moveTo(19, -206); ctx.lineTo(100, -42); ctx.lineTo(38, -50);
-    ctx.quadraticCurveTo(50 + b * 0.6, -122, 19, -206);
-    g = ctx.createLinearGradient(19, 0, 100, 0);
-    g.addColorStop(0, shade([214, 226, 228], dark * 0.6)); g.addColorStop(1, shade([170, 192, 198], dark * 0.6));
-    ctx.fillStyle = g; ctx.fill();
-    // Cờ trên đỉnh cột
-    ctx.fillStyle = shade([242, 182, 90], dark * 0.35);
-    ctx.beginPath(); ctx.moveTo(14, -234);
-    for (let i = 0; i <= 6; i++) ctx.lineTo(14 - i * 6.5, -234 + Math.sin(t * 7 + i * 0.9) * 2.6 * (i / 6));
-    for (let i = 6; i >= 0; i--) ctx.lineTo(14 - i * 6.5, -222 + Math.sin(t * 7 + i * 0.9) * 2.6 * (i / 6) - i * 0.6);
-    ctx.closePath(); ctx.fill();
-    // Đèn ở đuôi thuyền
-    if (o.lantern > 0.01) {
-      ctx.strokeStyle = shade([92, 62, 44], dark * 0.5); ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(-88, -28); ctx.lineTo(-88, -58); ctx.stroke();
-      const fl = 0.85 + 0.15 * Math.sin(t * 9) * Math.sin(t * 3.7);
-      g = ctx.createRadialGradient(-88, -64, 2, -88, -64, 70);
-      g.addColorStop(0, `rgba(255,205,120,${0.55 * o.lantern * fl})`); g.addColorStop(1, 'rgba(255,205,120,0)');
-      ctx.fillStyle = g; ctx.fillRect(-160, -136, 144, 144);
-      ctx.fillStyle = `rgba(255,224,150,${o.lantern})`;
-      ctx.fillRect(-93, -71, 10, 12);
+  /* ---------- Núi mực xa (đảo, bờ xứ lạ) ---------- */
+  const MLAYERS = [
+    { h: 0.2, p: [1.3, 4.1, 2.2, 0.7], k: 1, col: 'mountFar', a: 0.7, s: 0.6 },
+    { h: 0.12, p: [3.7, 0.4, 5.1, 2.9], k: 1.7, col: 'mount', a: 0.95, s: 1 }
+  ];
+  function ridge(L, x, H) {
+    const k = L.k;
+    let n = 0.55 * Math.sin(x * 0.0042 * k + L.p[0]) + 0.3 * Math.sin(x * 0.0113 * k + L.p[1]) + 0.15 * Math.sin(x * 0.031 * k + L.p[2]);
+    n = Math.pow(clamp(n * 0.5 + 0.55, 0, 1), 2.2);
+    const m = clamp(Math.sin(x * 0.0019 * k + L.p[3]) * 1.6 + 0.4, 0, 1);
+    return n * m * L.h * H;
+  }
+  function drawMountains(ctx, P, W, H, V) {
+    if (P.mountA < 0.01) return;
+    const hy = H * P.horizon;
+    MLAYERS.forEach((L) => {
+      const col = P[L.col];
+      const top = hy - L.h * H * P.mountH;
+      ctx.beginPath(); ctx.moveTo(V.x0 - 10, hy + 2);
+      for (let x = V.x0 - 10; x <= V.x1 + 10; x += 6) ctx.lineTo(x, hy - ridge(L, x, H) * P.mountH);
+      ctx.lineTo(V.x1 + 10, hy + 2); ctx.closePath();
+      const g = ctx.createLinearGradient(0, top, 0, hy);
+      g.addColorStop(0, css(col, P.mountA * L.a));
+      g.addColorStop(0.55, css(mixc(col, P.mistC, 0.3), P.mountA * L.a * 0.85));
+      g.addColorStop(1, css(P.mistC, P.mountA * L.a * 0.2));
+      ctx.fillStyle = g; ctx.fill();
+      // Nét mực chạy dọc sống núi
+      ctx.strokeStyle = css(mixc(col, [0, 0, 0], 0.45), 0.55 * P.mountA * L.a);
+      ctx.lineWidth = 1.6 * L.s;
+      ctx.beginPath();
+      let pen = false;
+      for (let x = V.x0; x <= V.x1; x += 6) {
+        const h = ridge(L, x, H) * P.mountH;
+        if (h > 5) { const y = hy - h; if (pen) ctx.lineTo(x, y); else ctx.moveTo(x, y); pen = true; } else pen = false;
+      }
+      ctx.stroke();
+    });
+  }
+
+  // Sương: dải mờ trôi ngang. near = true thì vẽ cả lớp sương sát mặt nước phía trước.
+  function drawMist(ctx, P, W, H, V, t, bands, near) {
+    if (P.mist < 0.01) return;
+    const hy = H * P.horizon;
+    const span = V.x1 - V.x0 + 600;
+    for (const b of bands) {
+      if (b.near !== near) continue;
+      const x = V.x0 - 300 + (((b.x * span + t * b.v) % span) + span) % span;
+      const y = hy + b.y * H;
+      ctx.save();
+      ctx.translate(x, y); ctx.scale(1, b.flat);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, b.r);
+      g.addColorStop(0, css(P.mistC, b.a * P.mist));
+      g.addColorStop(1, css(P.mistC, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(-b.r, -b.r, b.r * 2, b.r * 2);
+      ctx.restore();
     }
   }
 
-  // Thuyền đặt lên mặt biển: tự tính độ cao, góc nghiêng, có quán tính.
-  function placeBoat(ctx, P, W, H, t, st) {
-    if (P.boatA < 0.01) return null;
-    const x = P.boatX * W, z = clamp(P.boatZ, 0, 1), len = P.boatLen;
-    const f = float(P, H, x, z, len, t);
+  /* ---------- Tàu Tây dương ---------- */
+  // Hệ toạ độ riêng: dài 200, mũi tàu bên phải, mực nước y = 0. Đôi vợ chồng ngồi ở đuôi tàu (bên trái).
+  const SHIP_TOP = [12, -262];
+  function drawShip(ctx, o) {
+    const t = o.t, L = o.light, dk = o.dark || 0;
+    const shade = (c, k) => css(mixc(c, [6, 10, 18], k));
+    const masts = [[-38, 236], [12, 262], [60, 218]];
+    // Dây chằng
+    ctx.strokeStyle = 'rgba(14,18,28,.55)'; ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(60, -218); ctx.lineTo(142, -58);
+    ctx.moveTo(12, -262); ctx.lineTo(60, -205);
+    ctx.moveTo(-38, -236); ctx.lineTo(12, -244);
+    ctx.moveTo(-38, -236); ctx.lineTo(-104, -52);
+    ctx.moveTo(12, -262); ctx.lineTo(-66, -46);
+    ctx.moveTo(60, -218); ctx.lineTo(22, -38);
+    masts.forEach(([x, h]) => { [-1, 1].forEach((k) => { ctx.moveTo(x, -h * 0.62); ctx.lineTo(x + k * 15, -36); }); });
+    ctx.stroke();
+    // Thân tàu
+    ctx.beginPath();
+    ctx.moveTo(-104, -52);
+    ctx.lineTo(-62, -46);
+    ctx.quadraticCurveTo(10, -32, 96, -40);
+    ctx.lineTo(108, -46);
+    ctx.quadraticCurveTo(100, -6, 78, 8);
+    ctx.quadraticCurveTo(0, 16, -84, 8);
+    ctx.quadraticCurveTo(-100, -10, -104, -52);
+    ctx.closePath();
+    let g = ctx.createLinearGradient(0, -50, 0, 14);
+    g.addColorStop(0, shade([70, 54, 46], dk)); g.addColorStop(1, shade([18, 13, 12], dk));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = shade([200, 160, 92], 0.25 + dk * 0.5); ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-100, -30); ctx.quadraticCurveTo(0, -14, 102, -26); ctx.stroke();
+    // Cửa sổ dọc mạn: ánh đèn ấm
+    for (let x = -66; x <= 84; x += 15) {
+      const s = (x + 62) / 158;
+      const yTop = (1 - s) * (1 - s) * -46 + 2 * (1 - s) * s * -32 + s * s * -40;
+      const fl = 0.75 + 0.25 * Math.sin(t * 2.3 + x * 0.7) * Math.sin(t * 1.1 + x);
+      ctx.fillStyle = L > 0.02 ? `rgba(255,${190 + (x % 3) * 8},110,${L * fl})` : 'rgba(10,10,12,.8)';
+      ctx.fillRect(x - 3, yTop + 9, 6, 5);
+    }
+    // Cửa kính lớn ở đuôi tàu
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      ctx.fillStyle = `rgba(255,214,140,${L * (0.85 + 0.15 * Math.sin(t * 1.7 + i + j * 2))})`;
+      ctx.fillRect(-101 + i * 8, -44 + j * 8, 6, 6);
+    }
+    // Lan can đuôi tàu, cột mũi
+    ctx.strokeStyle = shade([40, 30, 26], dk); ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(-104, -60); ctx.lineTo(-60, -56);
+    for (let x = -102; x <= -62; x += 8) { ctx.moveTo(x, -60 + (x + 104) * 0.09); ctx.lineTo(x, -52 + (x + 104) * 0.14); }
+    ctx.stroke();
+    ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(100, -44); ctx.lineTo(144, -60); ctx.stroke();
+    // Cột buồm, xà ngang, buồm cuộn (ánh trăng)
+    masts.forEach(([x, h]) => {
+      ctx.strokeStyle = shade([34, 26, 22], dk); ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x, -38); ctx.lineTo(x, -h); ctx.stroke();
+      [[0.38, 72], [0.6, 58], [0.82, 42]].forEach(([f, w]) => {
+        const y = -h * f;
+        ctx.strokeStyle = shade([34, 26, 22], dk); ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(x - w / 2, y); ctx.lineTo(x + w / 2, y); ctx.stroke();
+        ctx.strokeStyle = `rgba(226,218,196,${0.85 * (1 - dk * 0.6)})`; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(x - w / 2 + 3, y + 3);
+        for (let k = 1; k <= 4; k++) ctx.quadraticCurveTo(x - w / 2 + (k - 0.5) * w / 4, y + 7, x - w / 2 + k * w / 4 - (k === 4 ? 3 : 0), y + 3);
+        ctx.stroke();
+      });
+    });
+    // Cờ đuôi nheo trên đỉnh cột giữa
+    ctx.fillStyle = shade([214, 84, 58], dk * 0.5);
+    ctx.beginPath(); ctx.moveTo(12, -262);
+    for (let i = 0; i <= 6; i++) ctx.lineTo(12 + i * 7, -262 + Math.sin(t * 6 + i * 0.9) * 2.4 * (i / 6) + i * 0.9);
+    ctx.lineTo(12, -255); ctx.closePath(); ctx.fill();
+    // Đèn treo đuôi tàu
+    if (L > 0.01) {
+      const fl = 0.9 + 0.1 * Math.sin(t * 7);
+      g = ctx.createRadialGradient(-106, -70, 1, -106, -70, 60);
+      g.addColorStop(0, `rgba(255,214,140,${0.5 * L * fl})`); g.addColorStop(1, 'rgba(255,214,140,0)');
+      ctx.fillStyle = g; ctx.fillRect(-170, -134, 128, 128);
+      ctx.fillStyle = `rgba(255,232,170,${L})`; ctx.fillRect(-109, -75, 6, 8);
+    }
+    // Đôi vợ chồng: chồng áo sẫm, mũ cao; vợ áo trắng như tuyết, tựa đầu vào vai chồng
+    if (o.couple > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= o.couple;
+      const by = -57; // mặt ghế ở đuôi tàu
+      ctx.fillStyle = '#121620';
+      ctx.beginPath();
+      ctx.moveTo(-82, by); ctx.lineTo(-68, by); ctx.lineTo(-70, by - 17); ctx.quadraticCurveTo(-75, by - 21, -81, by - 17); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(-75.5, by - 23, 3.6, 0, TAU); ctx.fill();
+      ctx.fillRect(-79.5, by - 27.5, 8, 1.6); ctx.fillRect(-78, by - 34, 5, 7);
+      // Váy trắng
+      const glowW = ctx.createRadialGradient(-88, by - 10, 1, -88, by - 10, 22);
+      glowW.addColorStop(0, 'rgba(255,250,236,.35)'); glowW.addColorStop(1, 'rgba(255,250,236,0)');
+      ctx.fillStyle = glowW; ctx.fillRect(-112, by - 34, 48, 48);
+      ctx.fillStyle = '#f4efe2';
+      ctx.beginPath();
+      ctx.moveTo(-98, by + 1); ctx.quadraticCurveTo(-90, by - 4, -86, by - 12);
+      ctx.lineTo(-83, by - 19); ctx.quadraticCurveTo(-87, by - 21, -90, by - 18);
+      ctx.quadraticCurveTo(-93, by - 8, -98, by + 1); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-99, by + 1); ctx.lineTo(-80, by + 1); ctx.lineTo(-84, by - 6); ctx.lineTo(-95, by - 4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(-81.5, by - 22, 3.1, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#5a3e2c';
+      ctx.beginPath(); ctx.arc(-82.6, by - 23.4, 2.4, Math.PI * 0.8, Math.PI * 2.1); ctx.fill();
+      ctx.beginPath(); ctx.arc(-85, by - 22, 1.8, 0, TAU); ctx.fill();
+      // Cốc sữa trên tay
+      ctx.fillStyle = 'rgba(255,252,244,.95)'; ctx.fillRect(-92, by - 12, 2.6, 3.4);
+      ctx.restore();
+    }
+  }
+
+  /* ---------- Thuyền người Nam ---------- */
+  // Hệ toạ độ riêng: dài 200, mũi thuyền bên phải. Buồm cánh dơi, mui tre, mắt thuyền, đèn le lói,
+  // một người ngồi lẻ loi ở mũi thuyền.
+  const BOAT_TOP = [40, -190];
+  function drawJunk(ctx, o) {
+    const dk = o.dark || 0, t = o.t;
+    const shade = (c, k) => css(mixc(c, [8, 12, 20], k));
+    ctx.fillStyle = `rgba(220,226,230,${0.12 * (1 - dk * 0.5)})`;
+    ctx.beginPath(); ctx.ellipse(4, 4, 104, 6, 0, 0, TAU); ctx.fill();
+    // Thân
+    ctx.beginPath();
+    ctx.moveTo(-100, -30);
+    ctx.quadraticCurveTo(-20, -12, 100, -36);
+    ctx.quadraticCurveTo(86, 0, 40, 12);
+    ctx.quadraticCurveTo(-40, 18, -84, 6);
+    ctx.quadraticCurveTo(-98, -8, -100, -30);
+    ctx.closePath();
+    let g = ctx.createLinearGradient(0, -34, 0, 16);
+    g.addColorStop(0, shade([92, 60, 40], dk)); g.addColorStop(1, shade([24, 15, 11], dk));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.strokeStyle = shade([150, 110, 70], 0.2 + dk * 0.5); ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-100, -30); ctx.quadraticCurveTo(-20, -12, 100, -36); ctx.stroke();
+    // Mắt thuyền
+    ctx.fillStyle = shade([226, 218, 198], dk * 0.6);
+    ctx.beginPath(); ctx.ellipse(82, -20, 6, 3.4, -0.15, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0b0b0e'; ctx.beginPath(); ctx.arc(83, -20, 2, 0, TAU); ctx.fill();
+    ctx.strokeStyle = shade([200, 70, 50], dk * 0.6); ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(75, -24.5); ctx.quadraticCurveTo(82, -27.5, 89, -24.5); ctx.stroke();
+    // Mui tre
+    ctx.beginPath();
+    ctx.moveTo(-58, -21); ctx.quadraticCurveTo(-22, -66, 14, -24); ctx.closePath();
+    ctx.fillStyle = shade([52, 38, 28], dk * 0.7); ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(140,104,66,.35)'; ctx.lineWidth = 1;
+    for (let k = 0; k < 7; k++) { ctx.beginPath(); ctx.moveTo(-58 + k * 2, -21); ctx.quadraticCurveTo(-22, -62 + k * 6, 14 - k * 2, -24); ctx.stroke(); }
+    ctx.restore();
+    // Cột và buồm cánh dơi
+    ctx.strokeStyle = shade([60, 42, 30], dk * 0.6); ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(40, -26); ctx.lineTo(40, -190); ctx.stroke();
+    const b = 6 * Math.sin(t * 1.1) + (o.wind || 0) * 10;
+    ctx.beginPath();
+    ctx.moveTo(38, -186);
+    ctx.quadraticCurveTo(-8, -204, -60, -170);
+    ctx.quadraticCurveTo(-76 - b, -108, -52, -44);
+    ctx.lineTo(36, -40);
+    ctx.closePath();
+    g = ctx.createLinearGradient(38, 0, -70, 0);
+    g.addColorStop(0, shade([160, 98, 62], dk * 0.65)); g.addColorStop(1, shade([108, 60, 38], dk * 0.7));
+    ctx.fillStyle = g; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(36,20,12,.6)'; ctx.lineWidth = 1.8;
+    for (let i = 1; i <= 6; i++) {
+      const f = i / 7;
+      const ex = lerp(-60, -52, f) - 16 * Math.sin(Math.PI * f) - b * Math.sin(Math.PI * f);
+      ctx.beginPath(); ctx.moveTo(40, -186 + f * 146); ctx.lineTo(ex - 6, lerp(-170, -44, f)); ctx.stroke();
+    }
+    ctx.restore();
+    // Đèn treo đuôi thuyền: le lói
+    ctx.strokeStyle = shade([60, 42, 30], dk * 0.6); ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(-92, -30); ctx.lineTo(-92, -62); ctx.lineTo(-84, -62); ctx.stroke();
+    if (o.lantern > 0.01) {
+      const fl = o.flicker;
+      g = ctx.createRadialGradient(-84, -54, 1, -84, -54, 46);
+      g.addColorStop(0, `rgba(255,196,110,${0.45 * o.lantern * fl})`); g.addColorStop(1, 'rgba(255,196,110,0)');
+      ctx.fillStyle = g; ctx.fillRect(-132, -102, 96, 96);
+      ctx.fillStyle = `rgba(214,96,60,${0.6 + 0.4 * o.lantern * fl})`;
+      ctx.beginPath(); ctx.ellipse(-84, -54, 4, 5.5, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = `rgba(255,224,150,${o.lantern * fl})`;
+      ctx.beginPath(); ctx.ellipse(-84, -54, 2, 3, 0, 0, TAU); ctx.fill();
+    }
+    // Người ngồi lẻ loi ở mũi thuyền: áo dài sẫm, khăn đóng
+    if (o.figure > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= o.figure;
+      const by = -28;
+      ctx.fillStyle = shade([30, 38, 58], dk * 0.5);
+      ctx.beginPath();
+      ctx.moveTo(52, by); ctx.lineTo(76, by);
+      ctx.quadraticCurveTo(78, by - 9, 72, by - 11);
+      ctx.lineTo(64, by - 10);
+      ctx.quadraticCurveTo(66, by - 22, 63, by - 27);
+      ctx.quadraticCurveTo(57, by - 29, 55, by - 24);
+      ctx.quadraticCurveTo(52, by - 12, 52, by);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = shade([22, 18, 16], dk * 0.3);
+      ctx.beginPath(); ctx.arc(60.5, by - 32, 4.2, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#07080b';
+      ctx.beginPath(); ctx.ellipse(60, by - 34.5, 5, 3, -0.1, 0, TAU); ctx.fill();
+      // Tay đặt trên gối
+      ctx.strokeStyle = shade([30, 38, 58], dk * 0.5); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(61, by - 22); ctx.lineTo(70, by - 12); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Đặt vật lên mặt sóng: tự tính độ cao, góc nghiêng, có quán tính.
+  function place(ctx, H, P, t, st, x, z, len, dir, alpha, draw, top) {
+    const f = float(P, H, x, clamp(z, 0, 1), len, t);
     const k = st.dt ? 1 - Math.exp(-st.dt * 7) : 1;
     st.y = st.y == null ? f.y : lerp(st.y, f.y, k);
     st.a = st.a == null ? f.a : lerp(st.a, f.a, k);
     const sc = len / 200;
     ctx.save();
-    ctx.globalAlpha = P.boatA;
+    ctx.globalAlpha = alpha;
     ctx.translate(x, st.y + 2 * sc);
     ctx.rotate(st.a);
-    ctx.scale(sc * P.boatDir, sc);
-    drawBoat(ctx, { t, dark: P.boatDark, lantern: P.lantern, wind: P.storm });
+    ctx.scale(sc * dir, sc);
+    draw();
     ctx.restore();
-    const px = 14 * sc * P.boatDir, py = -232 * sc, ca = Math.cos(st.a), sa = Math.sin(st.a);
-    return { x, y: st.y, a: st.a, sc, top: { x: x + ca * px - sa * py, y: st.y + sa * px + ca * py } };
+    const ca = Math.cos(st.a), sa = Math.sin(st.a);
+    const at = (px, py) => ({ x: x + ca * px * sc * dir - sa * py * sc, y: st.y + sa * px * sc * dir + ca * py * sc });
+    return { x, y: st.y, a: st.a, sc, dir, at, top: at(top[0], top[1]) };
   }
 
-  /* ---------- Biển: vẽ từ xa tới gần, thuyền chen vào đúng lớp sóng ---------- */
-  function drawSea(ctx, P, W, H, V, t, onBoatLayer) {
+  // Vệt đèn phản chiếu lăn tăn trên mặt nước
+  function reflect(ctx, x, y, sc, a, t, w0, n) {
+    for (let k = 0; k < n; k++) {
+      const fl = 0.5 + 0.5 * Math.sin(t * 4 + k * 1.9 + x);
+      ctx.fillStyle = `rgba(255,200,120,${0.3 * a * fl * (1 - k / n)})`;
+      const w = (w0 + k * 5) * sc;
+      ctx.fillRect(x - w / 2 + Math.sin(t * 2 + k) * 3 * sc, y + (12 + k * 9) * sc, w, 2.4 * sc + 0.6);
+    }
+  }
+
+  /* ---------- Biển: vẽ từ xa tới gần, tàu và thuyền chen vào đúng lớp sóng ---------- */
+  function drawSea(ctx, P, W, H, V, t, objs) {
     const crest = P.crest;
     const step = 7;
     const yEnd = Math.max(H + 40, V.y1 + 4);
-    let boatDrawn = P.boatA < 0.01;
     const lx = P.glowX * W;
+    const queue = objs.filter((o) => o.a > 0.01).sort((a, b) => a.z - b.z);
+    let qi = 0;
     for (let i = 0; i < ROWS; i++) {
       const u = i / (ROWS - 1);
       const R = row(P, H, u);
@@ -278,33 +525,23 @@
       ctx.lineTo(V.x1 + step, yEnd);
       ctx.closePath();
       const g = ctx.createLinearGradient(0, R.y - P.amp * R.s, 0, R.y + 34 * R.s + 6);
-      g.addColorStop(0, css(mixc(col, crest, 0.16 + 0.12 * (1 - u))));
+      g.addColorStop(0, css(mixc(col, crest, 0.12 + 0.1 * (1 - u))));
       g.addColorStop(1, css(col));
       ctx.fillStyle = g;
       ctx.fill();
-      // Ánh sáng chỉ đọng trên phần đỉnh sóng (không vẽ cả đường để khỏi thành lưới)
-      if (u > 0.1 && i % 2 === 0) {
+      // Nét sóng kiểu bút lông: chỉ đọng ở phần đỉnh sóng
+      if (u > 0.08 && i % 2 === 0) {
         ctx.strokeStyle = css(crest, P.crestA * (0.2 + 0.8 * u));
-        ctx.lineWidth = 0.6 + 1.4 * R.s;
+        ctx.lineWidth = 0.6 + 1.8 * R.s;
+        ctx.lineCap = 'round';
         ctx.beginPath();
-        const top = R.y - P.amp * R.s * 0.18;
+        const top = R.y - P.amp * R.s * 0.2;
         for (let j = 1; j < xs.length; j++) {
           if (ys[j] < top && ys[j - 1] < top) { ctx.moveTo(xs[j - 1], ys[j - 1]); ctx.lineTo(xs[j], ys[j]); }
         }
         ctx.stroke();
       }
-      // Bọt trắng trên đỉnh sóng khi biển động
-      if (P.foam > 0.02 && u > 0.2) {
-        ctx.strokeStyle = `rgba(232,240,242,${P.foam * 0.7 * u})`;
-        ctx.lineWidth = 1 + 3 * R.s;
-        ctx.beginPath();
-        const thr = R.y - P.amp * R.s * 0.42;
-        for (let j = 1; j < xs.length; j++) {
-          if (ys[j] < thr && ys[j - 1] < thr) { ctx.moveTo(xs[j - 1], ys[j - 1]); ctx.lineTo(xs[j], ys[j]); }
-        }
-        ctx.stroke();
-      }
-      // Vệt sáng trăng / mặt trời lấp lánh trên mặt nước
+      // Ánh trăng lấp lánh trên mặt nước
       if (P.glowA > 0.01 && u > 0.01) {
         for (let j = 0; j < 3; j++) {
           const ox = Math.sin(t * 0.9 + i * 3.3 + j * 5.1) * (10 + 190 * R.s) * (0.45 + 0.55 * Math.abs(Math.sin(i * 1.7 + j)));
@@ -316,12 +553,42 @@
         }
       }
       const nextU = (i + 1) / (ROWS - 1);
-      if (!boatDrawn && nextU > P.boatZ) { onBoatLayer(); boatDrawn = true; }
+      while (qi < queue.length && nextU > queue[qi].z) queue[qi++].draw();
     }
-    if (!boatDrawn) onBoatLayer();
+    while (qi < queue.length) queue[qi++].draw();
   }
 
-  /* ---------- Hải âu ---------- */
+  /* ---------- Cồn cát (khung tranh "Bài ca ngắn đi trên bãi cát") ---------- */
+  function drawDunes(ctx, P, W, H, t) {
+    if (P.dunes < 0.01) return;
+    const hy = H * P.horizon;
+    const layers = [[0.0, '#a8875a', 0.08], [0.25, '#c4a26c', 0.12], [0.55, '#8a6a42', 0.16]];
+    let walk = null;
+    layers.forEach(([off, c, amp], li) => {
+      const base = hy + (H - hy) * off;
+      ctx.beginPath(); ctx.moveTo(-5, H + 5);
+      for (let x = -5; x <= W + 5; x += 3) {
+        const y = base - H * amp * (0.5 + 0.5 * Math.sin(x / W * 5.2 + li * 2.1)) * (0.6 + 0.4 * Math.sin(x / W * 11 + li));
+        ctx.lineTo(x, y);
+        if (li === 1 && walk == null && x > W * 0.6) walk = { x, y };
+      }
+      ctx.lineTo(W + 5, H + 5); ctx.closePath();
+      const g = ctx.createLinearGradient(0, base - H * amp, 0, H);
+      g.addColorStop(0, css(rgb(c), P.dunes)); g.addColorStop(1, css(mixc(rgb(c), [30, 20, 12], 0.6), P.dunes));
+      ctx.fillStyle = g; ctx.fill();
+      if (li === 1 && walk) {
+        // Người đi trên cát, bước chậm, dấu chân phía sau
+        ctx.fillStyle = `rgba(60,40,24,${0.6 * P.dunes})`;
+        for (let k = 1; k < 7; k++) ctx.fillRect(walk.x - k * 7, walk.y + 1 + (k % 2) * 1.5, 2, 1.2);
+        const bob = Math.abs(Math.sin(t * 2)) * 1.2;
+        ctx.fillStyle = `rgba(24,20,24,${P.dunes})`;
+        ctx.beginPath(); ctx.moveTo(walk.x - 3, walk.y); ctx.lineTo(walk.x + 3, walk.y); ctx.lineTo(walk.x + 1.5, walk.y - 11 - bob); ctx.lineTo(walk.x - 1.5, walk.y - 11 - bob); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(walk.x, walk.y - 14 - bob, 2.4, 0, TAU); ctx.fill();
+      }
+    });
+  }
+
+  /* ---------- Chim biển, mưa bụi, gió bể ---------- */
   function drawGulls(ctx, P, H, V, t, gulls) {
     if (P.gullA < 0.01) return;
     const span = V.x1 - V.x0 + 160;
@@ -330,8 +597,7 @@
     for (const g of gulls) {
       const x = V.x0 - 80 + ((g.x * span + t * g.v) % span);
       const y = H * P.gullY + g.y * H * 0.2 + Math.sin(t * 0.6 + g.ph) * 9;
-      const glide = Math.sin(t * 0.35 + g.ph) > 0.55;
-      const f = glide ? 0.15 : Math.sin(t * 7.5 + g.ph * 3);
+      const f = Math.sin(t * 0.35 + g.ph) > 0.55 ? 0.15 : Math.sin(t * 7.5 + g.ph * 3);
       const s = g.s;
       ctx.lineWidth = Math.max(1.2, s * 0.13);
       ctx.beginPath();
@@ -342,177 +608,70 @@
     }
   }
 
-  /* ---------- Mưa và chớp ---------- */
-  function drawRain(ctx, P, H, V, dt, drops) {
-    if (P.rain < 0.01) return;
-    const n = Math.floor(drops.length * P.rain);
+  function drawDrizzle(ctx, P, V, dt, drops) {
+    if (P.drizzle < 0.01) return;
+    const n = Math.floor(drops.length * P.drizzle);
     const span = V.x1 - V.x0 + 300;
-    ctx.strokeStyle = `rgba(200,220,235,${0.22 + 0.2 * P.rain})`;
-    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = `rgba(210,220,230,${0.1 + 0.12 * P.drizzle})`;
+    ctx.lineWidth = 0.9;
     ctx.beginPath();
     for (let i = 0; i < n; i++) {
       const d = drops[i];
-      d.y += d.v * dt * 60; d.x -= d.v * dt * 60 * 0.3;
+      d.y += d.v * dt * 60; d.x -= d.v * dt * 60 * 0.45;
       if (d.y > V.y1 + 20) { d.y = V.y0 - 30 - Math.random() * 60; d.x = Math.random() * 3000; }
       const x = V.x0 - 50 + (((d.x % span) + span) % span);
-      ctx.moveTo(x, d.y); ctx.lineTo(x - d.l * 0.3, d.y + d.l);
+      ctx.moveTo(x, d.y); ctx.lineTo(x - d.l * 0.45, d.y + d.l);
     }
     ctx.stroke();
   }
 
-  function makeBolt(x0, y0, x1, y1, r) {
-    let pts = [[x0, y0], [x1, y1]];
-    let disp = Math.abs(y1 - y0) * 0.28;
-    for (let lv = 0; lv < 6; lv++) {
-      const out = [pts[0]];
-      for (let i = 1; i < pts.length; i++) {
-        const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
-        out.push([(ax + bx) / 2 + (r() - 0.5) * disp, (ay + by) / 2 + (r() - 0.5) * disp * 0.3], pts[i]);
-      }
-      pts = out; disp *= 0.55;
+  function drawWind(ctx, P, V, t, streaks) {
+    if (P.wind < 0.01) return;
+    const span = V.x1 - V.x0 + 800;
+    ctx.lineCap = 'round';
+    for (const s of streaks) {
+      const x = V.x1 + 400 - ((s.x * span + t * s.v) % span);
+      const y = V.y0 + s.y * (V.y1 - V.y0) + Math.sin(t * 0.8 + s.ph) * 10;
+      const g = ctx.createLinearGradient(x, 0, x + s.l, 0);
+      g.addColorStop(0, `rgba(220,228,236,0)`); g.addColorStop(0.5, `rgba(220,228,236,${0.16 * P.wind * s.a})`); g.addColorStop(1, 'rgba(220,228,236,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.quadraticCurveTo(x + s.l / 2, y - 6, x + s.l, y + 2); ctx.stroke();
     }
-    const branches = [];
-    for (let b = 0; b < 2; b++) {
-      const k = 8 + Math.floor(r() * (pts.length - 20));
-      const [sx, sy] = pts[k];
-      branches.push(makeBoltSimple(sx, sy, sx + (r() - 0.5) * 160, sy + 60 + r() * 90, r));
-    }
-    return { main: pts, branches };
-  }
-  function makeBoltSimple(x0, y0, x1, y1, r) {
-    const pts = [[x0, y0]];
-    for (let i = 1; i <= 8; i++) pts.push([lerp(x0, x1, i / 8) + (r() - 0.5) * 18, lerp(y0, y1, i / 8)]);
-    return pts;
-  }
-
-  function drawBolt(ctx, bolt, a) {
-    const line = (pts, w) => { ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); pts.forEach((p) => ctx.lineTo(p[0], p[1])); ctx.stroke(); };
-    ctx.save();
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = 'rgba(170,200,255,.9)'; ctx.shadowBlur = 24;
-    ctx.strokeStyle = `rgba(200,220,255,${0.55 * a})`;
-    line(bolt.main, 5); bolt.branches.forEach((b) => line(b, 3));
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = `rgba(255,255,255,${a})`;
-    line(bolt.main, 1.8); bolt.branches.forEach((b) => line(b, 1));
-    ctx.restore();
-  }
-
-  /* ---------- Trái tim, sợi chỉ, nhãn chữ ---------- */
-  function drawHeart(ctx, P, W, H, t, boat) {
-    if (P.heartA < 0.01) return;
-    const x = P.heartX * W, y = P.heartY * H;
-    const tb = t % 1;
-    const pulse = Math.exp(-Math.pow((tb - 0.05) / 0.06, 2)) + 0.7 * Math.exp(-Math.pow((tb - 0.31) / 0.06, 2));
-    const s = 30 * (1 + 0.14 * pulse);
-    if (boat) {
-      const g = ctx.createLinearGradient(x, y, boat.top.x, boat.top.y);
-      g.addColorStop(0, `rgba(242,182,90,${0.9 * P.heartA})`); g.addColorStop(1, `rgba(242,182,90,${0.12 * P.heartA})`);
-      ctx.strokeStyle = g; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(x + s * 0.6, y);
-      ctx.quadraticCurveTo((x + boat.top.x) / 2, Math.max(y, boat.top.y) + 30, boat.top.x, boat.top.y);
-      ctx.stroke();
-    }
-    ctx.save();
-    ctx.globalAlpha = P.heartA;
-    let g = ctx.createRadialGradient(x, y, 2, x, y, s * 2.4);
-    g.addColorStop(0, `rgba(224,103,76,${0.35 + 0.3 * pulse})`); g.addColorStop(1, 'rgba(224,103,76,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - s * 2.5, y - s * 2.5, s * 5, s * 5);
-    ctx.translate(x, y); ctx.scale(s / 30, s / 30);
-    ctx.beginPath();
-    ctx.moveTo(0, -8);
-    ctx.bezierCurveTo(-6, -26, -36, -24, -34, -2);
-    ctx.bezierCurveTo(-32, 14, -10, 24, 0, 32);
-    ctx.bezierCurveTo(10, 24, 32, 14, 34, -2);
-    ctx.bezierCurveTo(36, -24, 6, -26, 0, -8);
-    g = ctx.createLinearGradient(-30, -24, 30, 30);
-    g.addColorStop(0, '#ff8a6c'); g.addColorStop(1, '#b8392a');
-    ctx.fillStyle = g; ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.35)';
-    ctx.beginPath(); ctx.ellipse(-16, -10, 7, 4, -0.6, 0, TAU); ctx.fill();
-    ctx.restore();
   }
 
   function bubble(ctx, text, x, y, a, color, italic) {
-    ctx.font = italic ? 'italic 600 24px Lora, serif' : '600 21px "Be Vietnam Pro", sans-serif';
+    ctx.font = italic ? 'italic 600 22px Lora, serif' : '600 19px "Be Vietnam Pro", sans-serif';
     const w = ctx.measureText(text).width + 30;
-    ctx.fillStyle = `rgba(8,24,34,${0.82 * a})`;
-    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 21, w, 40, 20); ctx.fill();
+    ctx.fillStyle = `rgba(9,14,26,${0.84 * a})`;
+    ctx.strokeStyle = `rgba(232,184,96,${0.55 * a})`; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.roundRect(x - w / 2, y - 20, w, 38, 6); ctx.fill(); ctx.stroke();
     ctx.fillStyle = css(rgb(color), a);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(text, x, y + 1);
-  }
-
-  /* ---------- Hải đăng và bến gỗ ---------- */
-  function drawTower(ctx, P, W, H, t) {
-    if (P.tower < 0.01) return;
-    const x = W * 0.86, base = H * 1.0, h = 180;
-    ctx.save();
-    ctx.globalAlpha = P.tower;
-    // Chùm sáng quét qua lại (giả lập đèn xoay)
-    const sw = Math.sin(t * 0.8);
-    [[-1, Math.max(0, sw)], [1, Math.max(0, -sw)]].forEach(([dir, k]) => {
-      if (k < 0.02) return;
-      const g = ctx.createLinearGradient(x, 0, x + dir * 760, 0);
-      g.addColorStop(0, `rgba(255,236,170,${0.3 * k})`); g.addColorStop(1, 'rgba(255,236,170,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.moveTo(x, base - h - 14);
-      ctx.lineTo(x + dir * 760, base - h - 14 - 34 * k); ctx.lineTo(x + dir * 760, base - h - 14 + 34 * k);
-      ctx.closePath(); ctx.fill();
-    });
-    ctx.fillStyle = '#1b2a33';
-    ctx.beginPath(); ctx.ellipse(x, base + 6, 90, 30, 0, Math.PI, TAU); ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(x - 22, base - 10); ctx.lineTo(x - 13, base - h); ctx.lineTo(x + 13, base - h); ctx.lineTo(x + 22, base - 10); ctx.closePath();
-    ctx.fillStyle = '#e9e4d8'; ctx.fill();
-    ctx.save(); ctx.clip();
-    ctx.fillStyle = '#c8553d';
-    for (let k = 0; k < 3; k++) ctx.fillRect(x - 30, base - 40 - k * 56, 60, 24);
-    ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(x + 4, base - h, 30, h);
-    ctx.restore();
-    ctx.fillStyle = '#2b3a44'; ctx.fillRect(x - 17, base - h - 4, 34, 6);
-    const g = ctx.createRadialGradient(x, base - h - 14, 1, x, base - h - 14, 40);
-    g.addColorStop(0, 'rgba(255,240,180,.95)'); g.addColorStop(1, 'rgba(255,240,180,0)');
-    ctx.fillStyle = g; ctx.fillRect(x - 40, base - h - 54, 80, 80);
-    ctx.fillStyle = '#2b3a44';
-    ctx.beginPath(); ctx.moveTo(x - 14, base - h - 24); ctx.lineTo(x, base - h - 40); ctx.lineTo(x + 14, base - h - 24); ctx.fill();
-    ctx.restore();
-  }
-
-  function drawPier(ctx, P, W, H) {
-    if (P.pier < 0.01) return;
-    const y = H * (P.horizon + (1 - P.horizon) * 0.38);
-    ctx.save();
-    ctx.globalAlpha = P.pier;
-    ctx.fillStyle = '#5b4434';
-    for (let i = 0; i < 4; i++) ctx.fillRect(W * 0.04 + i * W * 0.1, y - 6, W * 0.022, H);
-    const g = ctx.createLinearGradient(0, y - 18, 0, y);
-    g.addColorStop(0, '#a98663'); g.addColorStop(1, '#6e523d');
-    ctx.fillStyle = g; ctx.fillRect(-10, y - 18, W * 0.44, 16);
-    ctx.strokeStyle = 'rgba(40,26,18,.5)'; ctx.lineWidth = 1;
-    for (let x = 0; x < W * 0.44; x += 14) { ctx.beginPath(); ctx.moveTo(x, y - 18); ctx.lineTo(x, y - 2); ctx.stroke(); }
-    ctx.restore();
   }
 
   /* ---------- Bộ vẽ một khung cảnh ---------- */
   function Renderer(W, H, seed) {
     const r = rng(seed);
     this.W = W; this.H = H; this.r = r;
-    this.stars = Array.from({ length: 150 }, () => ({ x: r(), y: r(), r: r() < 0.08 ? 1.6 + r() * 0.6 : 0.5 + r() * 1.1, v: 1 + r() * 2.5, ph: r() * TAU }));
-    // Mây: nhiều cụm bông lớn chồng khít nhau, giữa cao hơn hai đầu
+    this.stars = Array.from({ length: 120 }, () => ({ x: r(), y: r(), r: 0.5 + r() * 1.1, v: 1 + r() * 2.5, ph: r() * TAU }));
     this.clouds = Array.from({ length: 6 }, () => {
-      const c = { x: r(), y: 0.12 + r() * 0.5, w: 260 + r() * 280, h: 46 + r() * 30, v: 0.6 + r() * 0.8, a: 0.6 + r() * 0.4, puffs: [] };
-      for (let i = 0; i < 18; i++) {
+      const c = { x: r(), y: 0.1 + r() * 0.55, w: 280 + r() * 300, h: 30 + r() * 22, v: 0.6 + r() * 0.8, a: 0.6 + r() * 0.4, puffs: [] };
+      for (let i = 0; i < 14; i++) {
         const dx = (r() - 0.5) * 0.85;
         const mid = 1 - Math.abs(dx) * 2;
-        c.puffs.push({ dx, dy: (r() - 0.5) * 0.3 - mid * 0.35, r: 0.45 + mid * 0.7 + r() * 0.35 });
+        c.puffs.push({ dx, dy: (r() - 0.5) * 0.4 - mid * 0.25, r: 0.45 + mid * 0.6 + r() * 0.35 });
       }
       return c;
     });
+    this.mist = Array.from({ length: 16 }, (_, i) => {
+      const near = i >= 9;
+      return { x: r(), y: near ? 0.04 + r() * 0.22 : -0.02 + r() * 0.05, r: near ? 260 + r() * 220 : 220 + r() * 260, flat: near ? 0.16 : 0.12, v: (near ? 14 : 6) + r() * 10, a: near ? 0.16 + r() * 0.12 : 0.3 + r() * 0.25, near };
+    });
     this.gulls = Array.from({ length: 4 }, () => ({ x: r(), y: r(), s: 10 + r() * 9, v: 22 + r() * 22, ph: r() * TAU }));
-    this.drops = Array.from({ length: 340 }, () => ({ x: r() * 3000, y: r() * H, l: 14 + r() * 22, v: 13 + r() * 10 }));
-    this.boatSt = {};
-    this.flash = 0; this.bolt = null; this.nextStrike = 1;
+    this.drops = Array.from({ length: 260 }, () => ({ x: r() * 3000, y: r() * H, l: 10 + r() * 16, v: 9 + r() * 6 }));
+    this.streaks = Array.from({ length: 26 }, () => ({ x: r(), y: r() * 0.9, l: 120 + r() * 240, v: 260 + r() * 240, a: 0.4 + r() * 0.6, ph: r() * TAU }));
+    this.shipSt = {}; this.boatSt = {};
   }
 
   Renderer.prototype.render = function (ctx, P, t, dt, V, opt) {
@@ -523,100 +682,102 @@
     drawMoon(ctx, P, W, H);
     drawSun(ctx, P, W, H);
     drawClouds(ctx, P, H, V, t, this.clouds);
-    // Chớp: chỉ khi trời bão
-    if (P.storm > 0.55 && t > this.nextStrike) {
-      const span = V.x1 - V.x0, x = V.x0 + span * (0.15 + this.r() * 0.7);
-      this.bolt = makeBolt(x, H * P.horizon * 0.1, x + (this.r() - 0.5) * 160, H * P.horizon - 3, this.r);
-      this.flash = 1;
-      this.nextStrike = t + 4.5 + this.r() * 4.5;
-      if (opt.onStrike) opt.onStrike();
-    }
-    const fa = this.flash > 0 ? this.flash * (this.flash > 0.78 ? 1 : this.flash > 0.62 ? 0.25 : 0.85) : 0;
-    if (fa > 0) {
-      ctx.fillStyle = `rgba(190,208,235,${fa * 0.32})`;
-      ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, H * P.horizon - V.y0);
-      drawBolt(ctx, this.bolt, fa);
-      this.flash = Math.max(0, this.flash - dt * 1.6);
-    }
     drawGulls(ctx, P, H, V, t, this.gulls);
-    let boat = null;
-    this.boatSt.dt = dt;
-    drawSea(ctx, P, W, H, V, t, () => {
-      boat = placeBoat(ctx, P, W, H, t, this.boatSt);
-      if (boat && P.lantern > 0.05) {
-        const sx = boat.x - 88 * boat.sc * P.boatDir;
-        for (let k = 0; k < 6; k++) {
-          const fl = 0.5 + 0.5 * Math.sin(t * 4 + k * 1.9);
-          ctx.fillStyle = `rgba(255,205,120,${0.32 * P.lantern * fl * (1 - k / 6) * P.boatA})`;
-          const w = (14 + k * 5) * boat.sc;
-          ctx.fillRect(sx - w / 2 + Math.sin(t * 2 + k) * 3 * boat.sc, boat.y + (14 + k * 9) * boat.sc, w, 2.4 * boat.sc + 0.6);
-        }
-      }
-    });
-    drawPier(ctx, P, W, H);
-    drawTower(ctx, P, W, H, t);
-    drawRain(ctx, P, H, V, dt, this.drops);
-    drawHeart(ctx, P, W, H, Math.max(0, t - (this.heartT0 || 0)) + 0.96, boat);
+    drawMountains(ctx, P, W, H, V);
+    drawMist(ctx, P, W, H, V, t, this.mist, false);
+    let ship = null, boat = null;
+    this.shipSt.dt = dt; this.boatSt.dt = dt;
+    // Đèn thuyền người Nam "le lói": chập chờn không đều
+    const flicker = 0.55 + 0.45 * Math.abs(Math.sin(t * 2.7) * Math.sin(t * 1.3 + 1) + 0.3 * Math.sin(t * 9.1));
+    drawSea(ctx, P, W, H, V, t, [
+      { z: P.shipZ, a: P.shipA, draw: () => {
+        ship = place(ctx, H, P, t, this.shipSt, P.shipX * W, P.shipZ, P.shipLen, 1, P.shipA,
+          () => drawShip(ctx, { t, light: P.shipLight, couple: P.couple, dark: P.shipDark }), SHIP_TOP);
+        if (P.shipLight > 0.05) reflect(ctx, ship.x - 10 * ship.sc, ship.y, ship.sc, P.shipLight * P.shipA, t, 60, 7);
+      } },
+      { z: P.boatZ, a: P.boatA, draw: () => {
+        boat = place(ctx, H, P, t, this.boatSt, P.boatX * W, P.boatZ, P.boatLen, P.boatDir, P.boatA,
+          () => drawJunk(ctx, { t, lantern: P.lantern, figure: P.figure, dark: P.boatDark, wind: P.wind, flicker }), BOAT_TOP);
+        if (P.lantern > 0.05) reflect(ctx, boat.x - 84 * boat.sc * P.boatDir, boat.y, boat.sc, P.lantern * flicker * P.boatA, t, 12, 5);
+      } }
+    ]);
+    drawDunes(ctx, P, W, H, t);
+    drawMist(ctx, P, W, H, V, t, this.mist, true);
+    drawDrizzle(ctx, P, V, dt, this.drops);
+    drawWind(ctx, P, V, t, this.streaks);
     if (P.labelA > 0.01 && opt.labels) {
       opt.labels.forEach((L) => {
-        if (L.boat && !boat) return;
-        const x = L.boat ? boat.top.x : L.x * W, y = L.boat ? boat.top.y - 30 : L.y * H;
-        bubble(ctx, L.text, x, y, P.labelA, L.color || '#eef4f1', L.italic);
+        const o = L.ship ? ship : L.boat ? boat : null;
+        if ((L.ship || L.boat) && !o) return;
+        // Giữ nhãn trong khung hình (tàu có thể nằm sát mép phải)
+        const x = clamp(o ? o.top.x : L.x * W, V.x0 + 130, Math.min(W, V.x1) - 130);
+        const y = Math.max(V.y0 + 70, o ? o.top.y - 28 : L.y * H);
+        bubble(ctx, L.text, x, y, P.labelA * (o ? (L.ship ? P.shipA : P.boatA) : 1), L.color || '#f1ead8', L.italic);
       });
     }
-    if (fa > 0) { ctx.fillStyle = `rgba(190,208,235,${fa * 0.1})`; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); }
-    if (P.shade > 0.01) { ctx.fillStyle = `rgba(7,20,30,${P.shade})`; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); }
+    if (P.shade > 0.01) { ctx.fillStyle = `rgba(6,10,20,${P.shade})`; ctx.fillRect(V.x0, V.y0, V.x1 - V.x0, V.y1 - V.y0); }
     if (P.veil > 0.01) {
       const g = ctx.createLinearGradient(0, 0, W * 0.62, 0);
-      g.addColorStop(0, `rgba(7,20,30,${P.veil})`); g.addColorStop(0.75, `rgba(7,20,30,${P.veil * 0.6})`); g.addColorStop(1, 'rgba(7,20,30,0)');
+      g.addColorStop(0, `rgba(6,10,20,${P.veil})`); g.addColorStop(0.75, `rgba(6,10,20,${P.veil * 0.6})`); g.addColorStop(1, 'rgba(6,10,20,0)');
       ctx.fillStyle = g; ctx.fillRect(V.x0, V.y0, W * 0.62 - V.x0, V.y1 - V.y0);
     }
-    return boat;
+    if (!opt.noSilk) { drawSilk(ctx, V); drawVignette(ctx, V); }
+    return { ship, boat };
   };
 
   /* ---------- Bảng màu và cảnh của từng slide ---------- */
-  const NIGHT = { sky0: '#040c14', sky1: '#0a1f2e', sky2: '#143547', sky3: '#2b5a6b', seaFar: '#3b6878', seaNear: '#03101a', crest: '#9cc3cf', cloud: '#1d3446', cloudLit: '#7f97a4', glow: '#fff2d2' };
-  const DUSK = { sky0: '#141f38', sky1: '#3a4566', sky2: '#b0675a', sky3: '#f0a861', seaFar: '#b0705c', seaNear: '#0b1f2c', crest: '#f2c08a', cloud: '#5a4560', cloudLit: '#f0a27a', glow: '#ffcf8a' };
-  const VIOLET = { sky0: '#0d2433', sky1: '#14304a', sky2: '#3b4468', sky3: '#7a5f7d', seaFar: '#5c5a78', seaNear: '#081a26', crest: '#b9a9c9', cloud: '#2c3550', cloudLit: '#8f86a8', glow: '#f3e6ff' };
-  const TEAL = { sky0: '#0b2130', sky1: '#0f2c3d', sky2: '#1c4a5a', sky3: '#3f7a84', seaFar: '#3d7480', seaNear: '#05161f', crest: '#a9d0d4', cloud: '#1f4150', cloudLit: '#86aab2', glow: '#e8f6f2' };
-  const STORM = { sky0: '#020509', sky1: '#081218', sky2: '#101e27', sky3: '#22343f', seaFar: '#2a3a44', seaNear: '#02070b', crest: '#8aa0ac', cloud: '#121d25', cloudLit: '#3c5262', glow: '#dfe8f0' };
-  const SUNRISE = { sky0: '#0d2433', sky1: '#2c4462', sky2: '#b9604c', sky3: '#f2ad5c', seaFar: '#c27a5e', seaNear: '#081a26', crest: '#ffd29a', cloud: '#5a4a5e', cloudLit: '#c98a7a', glow: '#ffd08a' };
-  const GOLD = { sky0: '#0d2433', sky1: '#0f2a3c', sky2: '#3d4660', sky3: '#d28a5a', seaFar: '#8c6a5e', seaNear: '#081a26', crest: '#f2c08a', cloud: '#3a3c52', cloudLit: '#e0a07a', glow: '#ffd08a' };
+  const NIGHT = { sky0: '#070b16', sky1: '#101a2e', sky2: '#1d2c45', sky3: '#3a4a63', mount: '#0b1322', mountFar: '#2a3a55', mistC: '#8d9bb0', seaFar: '#33435d', seaNear: '#050a13', crest: '#c9d3e0', cloud: '#1a2438', cloudLit: '#8a96aa', glow: '#f4ecd2' };
+  const DUSK = { sky0: '#141429', sky1: '#2e2a45', sky2: '#7a5560', sky3: '#d08f62', mount: '#191726', mountFar: '#5a4558', mistC: '#c79a86', seaFar: '#7a5a5e', seaNear: '#0a0c16', crest: '#f0c69a', cloud: '#3d3048', cloudLit: '#d89a7a', glow: '#ffd39a' };
+  const COLD = { sky0: '#04070c', sky1: '#0b131c', sky2: '#17222d', sky3: '#2e3b46', mount: '#090f15', mountFar: '#25323d', mistC: '#7d8c96', seaFar: '#28363f', seaNear: '#03070b', crest: '#9fb0ba', cloud: '#111920', cloudLit: '#4b5a66', glow: '#d8e2ea' };
+  const TEAL = { sky0: '#081520', sky1: '#0e2230', sky2: '#1a3a48', sky3: '#3b6470', mount: '#08141c', mountFar: '#284a56', mistC: '#86a6ac', seaFar: '#2f5a66', seaNear: '#04121a', crest: '#a9cdd0', cloud: '#173240', cloudLit: '#7fa2aa', glow: '#e8f2ee' };
+  const DAWN = { sky0: '#1b2238', sky1: '#4a4a66', sky2: '#c27b62', sky3: '#f0b874', mount: '#2a2436', mountFar: '#8a6a70', mistC: '#e8c0a0', seaFar: '#b08068', seaNear: '#0e1420', crest: '#ffdcaa', cloud: '#6a5466', cloudLit: '#f0b08a', glow: '#ffd8a0' };
 
   const SCENES = {
-    title: Object.assign({}, NIGHT, { horizon: 0.72, moonA: 1, moonX: 0.81, moonY: 0.23, moonR: 52, stars: 1, clouds: 0.45, glowA: 0.85, glowX: 0.81, amp: 16, boatX: 0.735, boatZ: 0.4, boatLen: 220, lantern: 1, boatDark: 0.35, gullA: 0.85, gullY: 0.07 }),
-    members: Object.assign({}, VIOLET, { horizon: 0.86, stars: 0.5, clouds: 0.3, amp: 9, boatX: 0.86, boatZ: 0.45, boatLen: 90, lantern: 0.6, boatDark: 0.3, gullA: 0.7, gullY: 0.12 }),
-    author: Object.assign({}, NIGHT, { horizon: 0.9, stars: 0.6, clouds: 0.25, amp: 8, boatX: 0.6, boatZ: 0.5, boatLen: 70, lantern: 0.8, boatDark: 0.35 }),
-    work: Object.assign({}, DUSK, { horizon: 0.66, sunA: 1, sunX: 0.78, sunY: 0.63, sunR: 40, glowA: 0.85, glowX: 0.78, clouds: 0.5, amp: 15, boatX: 0.66, boatZ: 0.42, boatLen: 200, boatDark: 0.05, veil: 0.82, labelA: 1,
-      labels: [{ text: 'Thuyền = anh', boat: true }, { text: 'Biển = em', x: 0.86, y: 0.9, color: '#f2b65a' }] }),
-    poem: Object.assign({}, NIGHT, { horizon: 0.9, moonA: 0.8, moonX: 0.93, moonY: 0.16, moonR: 26, stars: 0.7, clouds: 0.3, glowA: 0.6, glowX: 0.93, amp: 7, boatX: 0.2, boatZ: 0.2, boatLen: 40, lantern: 0.8, boatDark: 0.4, shade: 0.35 }),
-    flow: Object.assign({}, NIGHT, { horizon: 0.93, stars: 0.5, clouds: 0.2, amp: 6, boatA: 0, boatX: 1.15, boatZ: 0.3, boatLen: 60 }),
-    position: Object.assign({}, TEAL, { horizon: 0.87, stars: 0.3, clouds: 0.3, amp: 8, boatX: 0.86, boatZ: 0.5, boatLen: 80, lantern: 0.5, boatDark: 0.2, gullA: 0.6, gullY: 0.15 }),
+    title: Object.assign({}, NIGHT, { horizon: 0.68, moonA: 1, moonX: 0.74, moonY: 0.2, moonR: 44, stars: 0.8, clouds: 0.55, mountA: 1, mist: 0.7, glowA: 0.8, glowX: 0.74, amp: 10,
+      shipA: 1, shipX: 0.93, shipZ: 0.2, shipLen: 220, shipLight: 1, couple: 1, boatX: 0.72, boatZ: 0.62, boatLen: 170, lantern: 0.8, boatDark: 0.25, veil: 0.55 }),
+    members: Object.assign({}, NIGHT, { horizon: 0.86, moonA: 0.8, moonX: 0.9, moonY: 0.14, moonR: 20, stars: 0.6, clouds: 0.3, mountA: 0.8, mountH: 0.6, mist: 0.5, glowA: 0.5, glowX: 0.9, amp: 7, boatX: 0.88, boatZ: 0.45, boatLen: 90, lantern: 0.7, boatDark: 0.3 }),
+    author: Object.assign({}, DUSK, { horizon: 0.84, moonA: 0, stars: 0.2, clouds: 0.5, mountA: 1, mountH: 0.8, mist: 0.6, amp: 6, boatX: 0.42, boatZ: 0.4, boatLen: 70, lantern: 0.5, boatDark: 0.35, shade: 0.25 }),
+    work: Object.assign({}, DUSK, { horizon: 0.64, moonA: 0.9, moonX: 0.7, moonY: 0.5, moonR: 30, stars: 0.3, clouds: 0.5, mountA: 1, mist: 0.6, glowA: 0.7, glowX: 0.7, amp: 11,
+      shipA: 1, shipX: 0.9, shipZ: 0.28, shipLen: 230, shipLight: 0.9, couple: 1, boatX: 0.64, boatZ: 0.58, boatLen: 160, lantern: 0.8, boatDark: 0.2, veil: 0.85, labelA: 1,
+      labels: [{ text: 'Tàu Tây dương', ship: true }, { text: 'Thuyền người Nam', boat: true, color: '#e8b860' }] }),
+    poem: Object.assign({}, NIGHT, { horizon: 0.9, moonA: 0.8, moonX: 0.93, moonY: 0.13, moonR: 22, stars: 0.7, clouds: 0.3, mountA: 0.7, mountH: 0.5, mist: 0.5, glowA: 0.5, glowX: 0.93, amp: 6, boatX: 0.12, boatZ: 0.2, boatLen: 40, lantern: 0.8, boatDark: 0.4, shade: 0.5 }),
+    flow: Object.assign({}, NIGHT, { horizon: 0.93, stars: 0.5, clouds: 0.25, mountA: 0.6, mountH: 0.4, mist: 0.4, amp: 5, boatA: 0, boatX: 1.15, boatZ: 0.3, boatLen: 60 }),
+    position: Object.assign({}, TEAL, { horizon: 0.87, moonA: 0.6, moonX: 0.5, moonY: 0.12, moonR: 16, stars: 0.3, clouds: 0.3, mountA: 0.8, mountH: 0.6, mist: 0.5, glowA: 0.4, glowX: 0.5, amp: 7,
+      shipA: 0.9, shipX: 0.9, shipZ: 0.3, shipLen: 90, shipLight: 0.8, boatX: 0.1, boatZ: 0.5, boatLen: 70, lantern: 0.7, boatDark: 0.25 }),
     'line-1': [
-      Object.assign({}, NIGHT, { horizon: 0.36, moonA: 0.7, moonX: 0.55, moonY: 0.2, moonR: 18, stars: 1, clouds: 0.2, glowA: 0.5, glowX: 0.55, amp: 7, boatX: 0.26, boatZ: 0.2, boatLen: 110, lantern: 1, boatDark: 0.35, heartA: 1, heartX: 0.1, heartY: 0.27, labelA: 1, morph: 1.6,
-        labels: [{ text: 'anh', boat: true, italic: true, color: '#f2b65a' }, { text: 'em', x: 0.1, y: 0.385, italic: true }] }),
-      { boatX: 0.84, boatZ: 0.04, boatLen: 34, morph: 9 }
+      Object.assign({}, NIGHT, { horizon: 0.6, moonA: 1, moonX: 0.66, moonY: 0.16, moonR: 30, stars: 0.9, clouds: 0.35, mountA: 0.9, mountH: 0.7, mist: 0.5, glowA: 0.7, glowX: 0.66, amp: 8,
+        shipA: 1, shipX: 0.83, shipZ: 0.2, shipLen: 250, shipLight: 1, couple: 1, boatX: 0.6, boatZ: 0.04, boatLen: 50, lantern: 0.7, boatDark: 0.4, veil: 0.85, labelA: 1, morph: 1.6,
+        labels: [{ text: 'thiếu phụ Tây dương', ship: true, italic: true }, { text: 'người Nam', boat: true, italic: true, color: '#e8b860' }] }),
+      { shipX: 0.9, shipLen: 200, shipLight: 0.75, boatX: 0.68, boatZ: 0.5, boatLen: 150, morph: 8 }
     ],
-    'line-2': Object.assign({}, STORM, { horizon: 0.66, clouds: 1, cloudSpeed: 30, amp: 48, wave: 380, speed: 1.7, sharp: 2.6, foam: 0.9, crestA: 0.45, boatX: 0.92, boatZ: 0.6, boatLen: 150, lantern: 1, boatDark: 0.45, rain: 1, storm: 1 }),
-    levels: Object.assign({}, STORM, { horizon: 0.93, clouds: 0.7, cloudSpeed: 18, rain: 0.25, storm: 0.3, amp: 10, foam: 0.2, boatA: 0, boatX: 1.1, boatZ: 0.4, boatLen: 60, lantern: 1, boatDark: 0.45 }),
-    'beauty-art': Object.assign({}, GOLD, { horizon: 0.885, sunA: 1, sunX: 0.6, sunY: 0.9, sunR: 26, glowA: 0.6, glowX: 0.6, clouds: 0.35, amp: 6, tower: 1, boatX: 0.3, boatZ: 0.45, boatLen: 60, boatDark: 0.2 }),
-    connect: Object.assign({}, TEAL, { horizon: 0.92, stars: 0.3, clouds: 0.3, amp: 6, gullA: 1, gullY: 0.16, boatX: 0.5, boatZ: 0.4, boatLen: 50, lantern: 0.4, boatDark: 0.2 }),
-    summary: Object.assign({}, NIGHT, { horizon: 0.93, stars: 0.8, clouds: 0.2, amp: 6, boatX: 0.5, boatZ: 0.3, boatLen: 46, lantern: 1, boatDark: 0.4 }),
-    quiz: Object.assign({}, VIOLET, { horizon: 0.92, stars: 0.8, moonA: 0.9, moonX: 0.6, moonY: 0.11, moonR: 18, glowA: 0.5, glowX: 0.6, clouds: 0.25, amp: 6, boatX: 0.1, boatZ: 0.4, boatLen: 60, lantern: 1, boatDark: 0.35 }),
+    'line-2': Object.assign({}, COLD, { horizon: 0.62, moonA: 0.35, moonX: 0.62, moonY: 0.2, moonR: 26, stars: 0.2, clouds: 1, cloudSpeed: 14, mountA: 0.8, mountH: 0.7, mist: 1, glowA: 0.25, glowX: 0.62, amp: 14, speed: 1.1,
+      shipA: 0.3, shipX: 0.98, shipZ: 0.02, shipLen: 60, shipLight: 0.5, couple: 0, boatX: 0.78, boatZ: 0.55, boatLen: 230, lantern: 0.55, boatDark: 0.35, drizzle: 0.5, wind: 1, veil: 0.8 }),
+    levels: Object.assign({}, COLD, { horizon: 0.93, clouds: 0.6, cloudSpeed: 10, mountA: 0.6, mountH: 0.4, mist: 0.7, wind: 0.4, amp: 6, boatA: 0, boatX: 1.1, boatZ: 0.4, boatLen: 60 }),
+    'beauty-art': Object.assign({}, DUSK, { horizon: 0.885, moonA: 0.9, moonX: 0.6, moonY: 0.72, moonR: 24, glowA: 0.6, glowX: 0.6, clouds: 0.35, mountA: 1, mountH: 0.7, mist: 0.6, amp: 6, boatX: 0.3, boatZ: 0.45, boatLen: 60, lantern: 0.6, boatDark: 0.3, shade: 0.15 }),
+    connect: Object.assign({}, TEAL, { horizon: 0.92, moonA: 0.7, moonX: 0.85, moonY: 0.1, moonR: 16, stars: 0.4, clouds: 0.3, mountA: 0.8, mountH: 0.5, mist: 0.5, amp: 5, boatX: 0.5, boatZ: 0.4, boatLen: 50, lantern: 0.6, boatDark: 0.3 }),
+    summary: Object.assign({}, NIGHT, { horizon: 0.93, stars: 0.8, clouds: 0.25, mountA: 0.7, mountH: 0.4, mist: 0.5, amp: 5, boatX: 0.5, boatZ: 0.3, boatLen: 46, lantern: 0.9, boatDark: 0.4 }),
+    quiz: Object.assign({}, NIGHT, { horizon: 0.92, stars: 0.8, moonA: 0.9, moonX: 0.6, moonY: 0.1, moonR: 18, glowA: 0.5, glowX: 0.6, clouds: 0.25, mountA: 0.7, mountH: 0.45, mist: 0.5, amp: 5, boatX: 0.1, boatZ: 0.4, boatLen: 60, lantern: 0.9, boatDark: 0.35 }),
     thanks: [
-      Object.assign({}, SUNRISE, { horizon: 0.74, sunA: 1, sunX: 0.68, sunY: 0.86, sunR: 62, glowA: 0.9, glowX: 0.68, stars: 0.15, clouds: 0.6, amp: 12, boatX: 0.58, boatZ: 0.38, boatLen: 160, boatDark: 0.1, gullA: 1, gullY: 0.05, gull: '#20202c' }),
-      { sunY: 0.7, morph: 5 }
+      Object.assign({}, DAWN, { horizon: 0.74, sunA: 1, sunX: 0.7, sunY: 0.84, sunR: 50, glowA: 0.9, glowX: 0.7, stars: 0.1, clouds: 0.6, mountA: 1, mountH: 0.8, mist: 0.7, amp: 10,
+        boatX: 0.62, boatZ: 0.42, boatLen: 170, boatDir: -1, lantern: 0, boatDark: 0.1, gullA: 1, gullY: 0.06, gull: '#2a2230' }),
+      { sunY: 0.7, boatX: 0.56, morph: 6 }
     ]
   };
 
   // Khung tranh nhỏ trong slide (không morph, vẽ theo kích thước riêng)
   const MINIS = {
-    maker: Object.assign({}, NIGHT, { horizon: 0.55, stars: 1, moonA: 1, moonX: 0.18, moonY: 0.22, moonR: 7, glowA: 0.8, glowX: 0.18, amp: 6, wave: 90, boatX: 0.58, boatZ: 0.55, boatLen: 56, lantern: 1, boatDark: 0.3 }),
-    wind: { sky0: '#16303f', sky1: '#24475a', sky2: '#4f7486', sky3: '#86a5b0', horizon: 0.42, seaFar: '#5b8696', seaNear: '#0c2a38', crest: '#cfe3e8', crestA: 0.5, amp: 16, wave: 200, speed: 2, sharp: 2.2, foam: 0.35, clouds: 0.7, cloud: '#5c7482', cloudLit: '#c4d4da', cloudSpeed: 40, boatX: 0.7, boatZ: 0.55, boatLen: 50, boatDark: 0.1 },
-    tempest: { sky0: '#07080c', sky1: '#140d14', sky2: '#2a1520', sky3: '#4a2228', horizon: 0.4, seaFar: '#4a2a30', seaNear: '#08050a', crest: '#e0674c', crestA: 0.55, amp: 30, wave: 240, speed: 2.4, sharp: 2.8, foam: 0.6, clouds: 1, cloud: '#1a1016', cloudLit: '#5a2f3a', cloudSpeed: 60, rain: 0.5, storm: 1, boatX: 0.72, boatZ: 0.55, boatLen: 50, boatDark: 0.5, lantern: 1 },
-    song: Object.assign({}, NIGHT, { horizon: 0.35, moonA: 1, moonX: 0.75, moonY: 0.16, moonR: 9, glowA: 0.9, glowX: 0.75, stars: 0.8, amp: 10, wave: 120, boatA: 0 }),
-    ben: Object.assign({}, DUSK, { horizon: 0.42, sunA: 1, sunX: 0.2, sunY: 0.38, sunR: 10, glowA: 0.7, glowX: 0.2, clouds: 0.3, pier: 1, boatX: 0.74, boatZ: 0.5, boatLen: 56, amp: 6, wave: 140 }),
-    porthole: Object.assign({}, NIGHT, { horizon: 0.58, moonA: 1, moonX: 0.24, moonY: 0.5, moonR: 15, glowA: 0.9, glowX: 0.24, stars: 1, clouds: 0.3, amp: 10, wave: 160, boatX: 0.64, boatZ: 0.5, boatLen: 70, lantern: 1, boatDark: 0.35 })
+    maker: Object.assign({}, NIGHT, { horizon: 0.58, stars: 1, moonA: 1, moonX: 0.2, moonY: 0.24, moonR: 7, glowA: 0.8, glowX: 0.2, mountA: 1, mountH: 0.35, mist: 0.5, amp: 4, wave: 90, boatX: 0.6, boatZ: 0.55, boatLen: 56, lantern: 1, boatDark: 0.25 }),
+    // Tranh minh hoạ ở slide tác giả (không phải chân dung thật)
+    scholar: Object.assign({}, NIGHT, { horizon: 0.6, stars: 0.8, moonA: 1, moonX: 0.74, moonY: 0.2, moonR: 26, glowA: 0.8, glowX: 0.74, clouds: 0.5, mountA: 1, mountH: 0.55, mist: 0.8, amp: 6, wave: 160, boatX: 0.5, boatZ: 0.6, boatLen: 230, lantern: 0.9, boatDark: 0.15 }),
+    sumvay: Object.assign({}, DUSK, { horizon: 0.78, moonA: 1, moonX: 0.2, moonY: 0.25, moonR: 16, glowA: 0.8, glowX: 0.2, clouds: 0.4, mountA: 1, mountH: 0.4, mist: 0.4, amp: 4, wave: 160, boatA: 0,
+      shipA: 1, shipX: 0.6, shipZ: 0.5, shipLen: 300, shipLight: 1, couple: 1 }),
+    bietli: Object.assign({}, COLD, { horizon: 0.72, moonA: 0.3, moonX: 0.8, moonY: 0.25, moonR: 14, clouds: 1, cloudSpeed: 12, mountA: 0.8, mountH: 0.4, mist: 1, amp: 6, wave: 160, drizzle: 0.5, wind: 1,
+      boatX: 0.55, boatZ: 0.5, boatLen: 230, lantern: 0.5, boatDark: 0.3 }),
+    tyba: Object.assign({}, NIGHT, { horizon: 0.5, moonA: 1, moonX: 0.75, moonY: 0.2, moonR: 9, glowA: 0.9, glowX: 0.75, stars: 0.8, mountA: 1, mountH: 0.5, mist: 0.7, amp: 4, wave: 120, boatX: 0.45, boatZ: 0.55, boatLen: 70, lantern: 1, figure: 1, boatDark: 0.2 }),
+    baicat: Object.assign({}, DUSK, { horizon: 0.42, sunA: 1, sunX: 0.25, sunY: 0.36, sunR: 10, clouds: 0.3, mountA: 0.8, mountH: 0.35, mist: 0.5, dunes: 1, boatA: 0, amp: 2 }),
+    // Chữ nằm ở nửa trên khung tròn, nên trăng, tàu, thuyền dồn xuống nửa dưới
+    porthole: Object.assign({}, NIGHT, { horizon: 0.7, moonA: 1, moonX: 0.24, moonY: 0.6, moonR: 14, glowA: 0.9, glowX: 0.24, stars: 1, clouds: 0.2, mountA: 1, mountH: 0.3, mist: 0.6, amp: 5, wave: 160,
+      shipA: 0.8, shipX: 0.86, shipZ: 0.15, shipLen: 46, shipLight: 0.9, couple: 0, boatX: 0.58, boatZ: 0.6, boatLen: 80, lantern: 0.9, boatDark: 0.25, shade: 0.15 })
   };
 
   /* ---------- Ghép với reveal.js ---------- */
@@ -637,12 +798,10 @@
     this.R = new Renderer(1280, 720, 11);
     this.labels = null;
     this.cur = null;
-    this.last = now();
-    this.slideId = null;
   }
   Sea.prototype.resize = function () {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = window.innerWidth * dpr, h = window.innerHeight * dpr;
+    const w = window.innerWidth * dpr, h = window.innerHeight * dpr;
     const cap = Math.sqrt(Math.min(1, 2.6e6 / (w * h)));
     this.k = dpr * cap;
     this.canvas.width = Math.round(window.innerWidth * this.k);
@@ -654,20 +813,17 @@
   Sea.prototype.go = function (slide, first) {
     const id = slide.dataset.scene || slide.id;
     const raw = stagesOf(id);
-    this.stages = raw.map((c) => ({ st: toState(c), morph: c.morph != null ? c.morph : BASE.morph, labels: c.labels }));
+    this.stages = raw.map((c) => ({ st: toState(c), morph: c.morph != null ? c.morph : BASE.morph }));
     this.stageIdx = 0;
-    this.isStorm = this.stages[0].st.storm > 0.9;
-    if (this.stages[0].labels) this.labels = this.stages[0].labels;
+    this.labels = raw[0].labels || null;
     if (!this.cur || first) {
-      // Mở bài: trăng, sao hiện dần, thuyền từ ngoài khơi chạy vào
-      this.cur = toState(Object.assign({}, raw[0], { boatX: 1.25, moonA: 0, sunA: 0, stars: 0, gullA: 0 }));
+      // Mở bài: trăng, núi hiện dần; tàu Tây và thuyền người Nam từ hai phía chạy vào
+      this.cur = toState(Object.assign({}, raw[0], { boatX: -0.3, shipX: 1.4, moonA: 0, stars: 0, mountA: 0, mist: 0 }));
       this.stages[0].morph = 4.5;
     }
     this.from = this.cur;
     this.t0 = now();
     this.dur = this.stages[0].morph;
-    // Nhịp tim trên hình khớp với tiếng tim đập (âm thanh phát sau 0,35 giây)
-    this.R.heartT0 = this.t0 + 0.4;
   };
   Sea.prototype.frame = function (t, dt) {
     const S = this.stages[this.stageIdx];
@@ -681,14 +837,8 @@
     const ctx = this.ctx;
     ctx.setTransform(k * sc, 0, 0, k * sc, k * b.left, k * b.top);
     const V = { x0: -b.left / sc, x1: (window.innerWidth - b.left) / sc, y0: -b.top / sc, y1: (window.innerHeight - b.top) / sc };
-    this.R.render(ctx, this.cur, t, dt, V, { labels: this.labels, onStrike: this.isStorm ? strikeFx : null });
+    this.R.render(ctx, this.cur, t, dt, V, { labels: this.labels });
   };
-
-  function strikeFx() {
-    const el = document.getElementById('lightning');
-    if (el) { el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
-    if (window.SeaSound) window.SeaSound.thunder();
-  }
 
   function logical(canvas) {
     if (!canvas.dataset.w) {
@@ -717,7 +867,7 @@
     this.R.render(ctx, this.P, t, dt, { x0: 0, x1: W, y0: 0, y1: H }, {});
   };
 
-  // Thuyền nhỏ chạy theo đường cảm xúc (slide "Mạch cảm xúc"), bám đúng ngọn bút đang vẽ.
+  // Thuyền nhỏ chạy theo đường mạch thơ, bám đúng ngọn bút đang vẽ.
   function Ride(canvas) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     [this.W, this.H] = logical(canvas);
@@ -728,28 +878,26 @@
     const { ctx, k, W, H, path, len } = this;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    // Canvas rộng hơn biểu đồ (lề trái/trên) để cột buồm không bị cắt
     ctx.translate(+this.canvas.dataset.ox || 0, +this.canvas.dataset.oy || 0);
-    const p = clamp((te - 0.2) / 2.4, 0, 1);
+    const p = clamp((te - 0.2) / 2.6, 0, 1);
     const L = len * (1 - Math.pow(1 - p, 2)) * 0.9;
     const at = (d) => path.getPointAtLength(clamp(d, 0, len));
     const a0 = at(L - 4), a1 = at(L + 4), pt = at(L);
     for (let i = 1; i <= 12; i++) {
       const q = at(L - i * 16);
-      ctx.fillStyle = `rgba(255,236,190,${(0.5 - i * 0.04) * Math.min(1, p * 4)})`;
+      ctx.fillStyle = `rgba(255,226,170,${(0.5 - i * 0.04) * Math.min(1, p * 4)})`;
       ctx.beginPath(); ctx.arc(q.x + Math.sin(t * 3 + i) * 2, q.y - 3 + Math.cos(t * 2.4 + i) * 2, 2.6 - i * 0.16, 0, TAU); ctx.fill();
     }
     ctx.save();
     ctx.translate(pt.x, pt.y - 3 + Math.sin(t * 2.2) * 2.5);
     ctx.rotate(Math.atan2(a1.y - a0.y, a1.x - a0.x) + Math.sin(t * 1.6) * 0.06);
-    const s = 78 / 200;
+    const s = 84 / 200;
     ctx.scale(s, s);
-    drawBoat(ctx, { t, dark: 0.15, lantern: 1 });
+    drawJunk(ctx, { t, dark: 0.05, lantern: 1, figure: 1, flicker: 0.7 + 0.3 * Math.sin(t * 5) });
     ctx.restore();
   };
 
   window.SeaScene = {
-    drawBoat,
     attach(Reveal) {
       const canvas = document.getElementById('sea');
       const sea = new Sea(canvas);

@@ -3,29 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tâm trạng nhân vật trữ tình qua câu thơ kết – Thuyền và biển – Tổ 3</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 11h14l-3 3H4z' fill='%23f2b65a'/%3E%3Cpath d='M8 1v9H3z' fill='%23eef4f1'/%3E%3C/svg%3E">
+  <title>Tâm trạng nhân vật trữ tình qua câu thơ kết – Dương phụ hành – Tổ 3</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' rx='2' fill='none' stroke='%23d2543a' stroke-width='2'/%3E%3Ccircle cx='8' cy='8' r='3' fill='%23e8b860'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="vendor/reveal/reset.css">
   <link rel="stylesheet" href="vendor/reveal/reveal.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <!-- Cảnh biển nền chung, vẽ bằng canvas, tự "morph" khi chuyển slide -->
+  <!-- Cảnh nền chung kiểu thuỷ mặc, vẽ bằng canvas, tự "morph" khi chuyển slide -->
   <canvas id="sea" aria-hidden="true"></canvas>
-  <div id="lightning" aria-hidden="true"></div>
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <linearGradient id="riseFill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="#f2b65a" stop-opacity=".32"/><stop offset="1" stop-color="#f2b65a" stop-opacity="0"/>
+        <stop offset="0" stop-color="#e8b860" stop-opacity=".3"/><stop offset="1" stop-color="#e8b860" stop-opacity="0"/>
       </linearGradient>
-      <symbol id="paperboat" viewBox="0 0 32 24">
-        <path d="M2 14 L30 14 L24 22 L8 22 Z" fill="#f2b65a"/>
-        <path d="M15 2 L15 14 L5 14 Z" fill="#eef4f1"/>
-        <path d="M17 5 L17 14 L26 14 Z" fill="#a9c2c8"/>
+      <!-- Đèn lồng nhỏ (biểu tượng thành viên) -->
+      <symbol id="lanternIcon" viewBox="0 0 18 26">
+        <path d="M9 0 V4" stroke="#b9bfc6" stroke-width="1.2"/>
+        <rect x="5" y="3.5" width="8" height="2.2" rx="1" fill="#6b4a30"/>
+        <ellipse cx="9" cy="12.5" rx="7" ry="7.2" fill="#d2543a"/>
+        <ellipse cx="9" cy="12.5" rx="3.6" ry="6.4" fill="#e8b860" opacity=".55"/>
+        <rect x="5" y="19.2" width="8" height="2.2" rx="1" fill="#6b4a30"/>
+        <path d="M9 21.4 V26" stroke="#e8b860" stroke-width="1.4"/>
       </symbol>
+      <!-- Nét sóng bút lông (đầu dòng) -->
       <symbol id="wavedot" viewBox="0 0 22 12">
-        <path d="M1 8 Q6 1 11 6 T 21 5" stroke="#f2b65a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <path d="M1 8 Q6 1 11 6 T 21 5" stroke="#e8b860" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <circle cx="21" cy="5" r="1.6" fill="#d2543a"/>
       </symbol>
     </defs>
   </svg>
@@ -34,16 +39,17 @@
     <div class="slides">
 
       <!-- 1. Mở đầu -->
-      <section id="title" data-transition="zoom" data-auto-animate data-sfx="wash creak gulls">
+      <section id="title" data-transition="zoom" data-auto-animate data-sfx="wash zither seal">
         <div class="content">
-          <p class="kicker"><span class="in-fade" style="--d:.2s">Ngữ văn 11 · </span><span data-id="to3">Thuyết trình Tổ 3</span></p>
-          <h1 class="in-up" style="--d:.45s">Tâm trạng của nhân vật trữ tình qua câu thơ kết bài <em>Thuyền và biển</em></h1>
-          <p class="poem-cite in-left" style="--d:1.1s">“Nếu phải cách xa anh<br>Em chỉ còn bão tố.”</p>
-          <p class="meta in-fade" style="--d:1.6s">Xuân Quỳnh (1963)</p>
+          <p class="kicker"><span class="seal stamp" style="--d:1.5s">Tổ<br>3</span><span class="in-fade" style="--d:.2s">Ngữ văn 11 · </span><span data-id="to3">Thuyết trình Tổ 3</span></p>
+          <h1 class="in-ink" style="--d:.45s">Tâm trạng của nhân vật trữ tình qua câu thơ kết bài <em>Dương phụ hành</em></h1>
+          <p class="poem-cite in-left" style="--d:1.1s">“Khởi thức Nam nhân hữu biệt li.”<small>Biết đâu nỗi khách biệt li này. (Lê Tư Thực dịch)</small></p>
+          <p class="meta in-fade" style="--d:1.6s">Cao Bá Quát (1808 – 1855) · <em>Bài hành về người thiếu phụ phương Tây</em></p>
         </div>
         <aside class="notes">
-          Xin chào cô và các bạn. Tổ 3 xin trình bày đề tài: Tâm trạng của nhân vật trữ tình qua câu thơ kết bài "Thuyền và biển" của Xuân Quỳnh:
-          "Nếu phải cách xa anh / Em chỉ còn bão tố."
+          Xin chào cô và các bạn. Tổ 3 xin trình bày đề tài: Tâm trạng của nhân vật trữ tình qua câu thơ kết bài "Dương phụ hành" (Bài hành về người thiếu phụ phương Tây) của Cao Bá Quát:
+          "Khởi thức Nam nhân hữu biệt li", dịch thơ: "Biết đâu nỗi khách biệt li này."
+          (Cảnh nền: tàu Tây đèn sáng, đôi vợ chồng ở đuôi tàu; phía trước là thuyền người Nam với ngọn đèn le lói.)
         </aside>
       </section>
 
@@ -60,16 +66,16 @@
           </div>
           <p class="helpers-title in-fade" style="--d:.8s">Đóng góp ý kiến, hỗ trợ góp ý làm bài: các thành viên còn lại</p>
           <div class="helpers">
-            <div class="helper in-up" style="--d:1.0s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Ngọc Hoàng</p></div>
-            <div class="helper in-up" style="--d:1.1s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Linh Đa</p></div>
-            <div class="helper in-up" style="--d:1.2s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Phúc Tuấn</p></div>
-            <div class="helper in-up" style="--d:1.3s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Vương Hào</p></div>
-            <div class="helper in-up" style="--d:1.4s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Hoàn San</p></div>
-            <div class="helper in-up" style="--d:1.5s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Công Nghĩa</p></div>
-            <div class="helper in-up" style="--d:1.6s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Nghiêm</p></div>
-            <div class="helper in-up" style="--d:1.7s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Lạc</p></div>
-            <div class="helper in-up" style="--d:1.8s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>Hậu</p></div>
-            <div class="helper in-up" style="--d:1.9s"><svg viewBox="0 0 32 24"><use href="#paperboat"/></svg><p>An Khang</p></div>
+            <div class="helper in-up" style="--d:1.0s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Ngọc Hoàng</p></div>
+            <div class="helper in-up" style="--d:1.1s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Linh Đa</p></div>
+            <div class="helper in-up" style="--d:1.2s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Phúc Tuấn</p></div>
+            <div class="helper in-up" style="--d:1.3s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Vương Hào</p></div>
+            <div class="helper in-up" style="--d:1.4s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Hoàn San</p></div>
+            <div class="helper in-up" style="--d:1.5s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Công Nghĩa</p></div>
+            <div class="helper in-up" style="--d:1.6s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Nghiêm</p></div>
+            <div class="helper in-up" style="--d:1.7s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Lạc</p></div>
+            <div class="helper in-up" style="--d:1.8s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>Hậu</p></div>
+            <div class="helper in-up" style="--d:1.9s"><svg viewBox="0 0 18 26"><use href="#lanternIcon"/></svg><p>An Khang</p></div>
           </div>
         </div>
         <aside class="notes">Người làm slide: Hoàng Hy. Các thành viên còn lại đóng góp ý kiến, hỗ trợ góp ý làm bài.</aside>
@@ -77,313 +83,326 @@
 
       <!-- 3. Tác giả -->
       <section id="author" data-transition="convex" data-sfx="page">
-        <h2 class="in-left">Tác giả Xuân Quỳnh</h2>
+        <h2 class="in-left">Tác giả Cao Bá Quát</h2>
         <div class="content">
-          <div style="display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: center;">
+          <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 40px; align-items: center;">
             <ul class="fact-list">
-              <li class="in-left" style="--d:.3s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Nguyễn Thị Xuân Quỳnh</strong> (1942 – 1988), quê La Khê, Hà Đông (nay thuộc Hà Nội)</p></li>
-              <li class="in-left" style="--d:.5s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Từng là <strong>diễn viên múa</strong>, sau làm báo, biên tập viên nhà xuất bản</p></li>
-              <li class="in-left" style="--d:.7s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Tác phẩm: <em>Hoa dọc chiến hào</em>, <em>Gió Lào cát trắng</em>, <em>Lời ru trên mặt đất</em>, <em>Tự hát</em>, <em>Hoa cỏ may</em></p></li>
-              <li class="in-left" style="--d:.9s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Giải thưởng Nhà nước (2001), <strong>Giải thưởng Hồ Chí Minh</strong> (2017) về văn học nghệ thuật</p></li>
-              <li class="in-left" style="--d:1.1s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Phong cách: tiếng thơ của người phụ nữ <strong class="lantern">khao khát yêu thương</strong>; chân thành, đằm thắm, nhiều lo âu</p></li>
+              <li class="in-left" style="--d:.3s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Cao Bá Quát</strong> (1808 – 1855), quê ở Hà Nội; nổi tiếng <strong>học rộng, tài cao</strong>, người đời tôn là “Thánh Quát”</p></li>
+              <li class="in-left" style="--d:.5s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Đỗ cử nhân sớm (1831) nhưng <strong>lận đận</strong> trên con đường làm quan</p></li>
+              <li class="in-left" style="--d:.7s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Năm 1841, làm Sơ khảo trường thi Thừa Thiên, vì vi phạm quy định chấm bài nên <strong class="ember">bị khép tội chết</strong>, sau được giảm án, phải theo đoàn ra nước ngoài để <strong>lập công chuộc tội</strong></p></li>
+              <li class="in-left" style="--d:.9s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Về sau tham gia lãnh đạo cuộc khởi nghĩa chống triều Tự Đức, mất năm 1855</p></li>
+              <li class="in-left" style="--d:1.1s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Thơ: phần lớn bằng chữ Hán; giàu <strong class="lantern">cá tính, khát vọng tự do</strong>, nhiều nỗi buồn thân phận; tiêu biểu: <em>Sa hành đoản ca</em></p></li>
             </ul>
-            <figure class="portrait in-zoom" style="--d:.25s">
-              <div class="frame">
-                <img src="assets/xuan-quynh.jpg" alt="Chân dung nhà thơ Xuân Quỳnh">
-                <span class="shine" aria-hidden="true"></span>
+            <figure class="scroll in-zoom" style="--d:.2s">
+              <div class="rod"></div>
+              <div class="paper">
+                <canvas data-mini="scholar" width="276" height="360" aria-hidden="true"></canvas>
+                <span class="seal">Cao<br>Bá Quát</span>
               </div>
-              <figcaption>Xuân Quỳnh <small>1942 – 1988</small></figcaption>
+              <div class="rod"></div>
+              <figcaption>Cao Bá Quát <small>Tranh minh hoạ chuyến đi biển (không phải chân dung)</small></figcaption>
             </figure>
           </div>
         </div>
         <aside class="notes">
-          Xuân Quỳnh (1942 – 1988), quê La Khê, Hà Đông. Bà từng là diễn viên múa, sau làm báo và biên tập viên.
-          Bà được truy tặng Giải thưởng Nhà nước năm 2001 và Giải thưởng Hồ Chí Minh năm 2017.
-          Thơ bà là tiếng nói của người phụ nữ khao khát yêu thương, chân thành, đằm thắm và hay lo âu. Hai nét "hết mình" và "lo âu" sẽ gặp lại trong câu kết.
+          Cao Bá Quát (1808 – 1855), quê ở Hà Nội, học rộng tài cao, đỗ cử nhân sớm năm 1831 nhưng lận đận trên đường làm quan.
+          Năm 1841, khi làm Sơ khảo trường thi Thừa Thiên, vì vi phạm quy định chấm bài, ông bị khép tội chết, sau được giảm án, phải theo đoàn đi công cán nước ngoài để lập công chuộc tội. "Dương phụ hành" ra đời trong chuyến đi ấy.
+          (Đối chiếu lại phần giới thiệu tác giả ở trang 107 – 108 SGK trước khi trình bày.)
         </aside>
       </section>
 
-      <!-- 4. Tác phẩm -->
-      <section id="work" data-transition="concave" data-sfx="wash">
-        <h2 class="in-left">Bài thơ <em>Thuyền và biển</em></h2>
+      <!-- 4. Văn bản -->
+      <section id="work" data-transition="concave" data-sfx="wash creak">
+        <h2 class="in-left">Bài thơ <em>Dương phụ hành</em></h2>
         <div class="content">
-          <ul class="fact-list" style="max-width: 600px;">
-            <li class="in-left" style="--d:.3s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Xuất xứ:</strong> tập <em>Chồi biếc</em>, in năm 1963</p></li>
-            <li class="in-left" style="--d:.5s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Thể thơ:</strong> năm chữ, 30 câu</p></li>
-            <li class="in-left" style="--d:.7s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Bố cục:</strong> 2 câu dẫn, 26 câu kể chuyện thuyền và biển, <strong class="lantern">2 câu kết</strong></p></li>
-            <li class="in-left" style="--d:.9s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Hình tượng:</strong> thuyền là <strong class="lantern">anh</strong>, biển là <strong class="lantern">em</strong>; không thể tách rời</p></li>
-            <li class="in-left" style="--d:1.1s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Được nhạc sĩ Hữu Xuân và Phan Huỳnh Điểu <strong>phổ nhạc</strong></p></li>
+          <ul class="fact-list" style="max-width: 620px;">
+            <li class="in-left" style="--d:.3s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Nhan đề:</strong> “Bài hành về người thiếu phụ phương Tây”; “hành” là thể thơ cổ, tự do về vần, nhịp</p></li>
+            <li class="in-left" style="--d:.5s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Hoàn cảnh:</strong> viết trên đường đi biển ra nước ngoài, khi nhà thơ đang mang thân <strong class="ember">người chuộc tội</strong></p></li>
+            <li class="in-left" style="--d:.7s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Hình thức:</strong> chữ Hán, 8 câu, mỗi câu 7 chữ, chia 2 khổ</p></li>
+            <li class="in-left" style="--d:.9s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Bố cục:</strong> 7 câu tả <strong>người thiếu phụ Tây dương</strong>; <strong class="lantern">câu 8</strong> quay về nỗi lòng <strong class="lantern">người Nam</strong></p></li>
+            <li class="in-left" style="--d:1.1s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Hai thế giới</strong> trên một mặt biển đêm: tàu Tây sáng đèn và thuyền người Nam</p></li>
           </ul>
         </div>
         <aside class="notes">
-          Bài thơ in trong tập "Chồi biếc" năm 1963, thể thơ năm chữ, 30 câu. Bố cục: 2 câu dẫn, 26 câu kể chuyện thuyền và biển, 2 câu kết là lời của em.
-          Thuyền là anh, biển là em. Hai hình tượng ấy không thể tách rời.
+          "Dương phụ hành" nghĩa là bài hành về người thiếu phụ phương Tây. Bài thơ chữ Hán, 8 câu bảy chữ, chia hai khổ.
+          Nhà thơ viết bài này trên chuyến đi biển, khi đang là người mang tội phải lập công chuộc tội.
+          Bảy câu đầu tả người thiếu phụ Tây dương, chỉ câu cuối nói về "người Nam". Đó là câu thơ Tổ 3 sẽ phân tích.
         </aside>
       </section>
 
       <!-- 5. Toàn văn -->
       <section id="poem" data-transition="fade">
-        <h2 class="in-left">Toàn văn bài thơ</h2>
-        <div class="content">
-          <div class="poem">
-            <div>
-              <div class="stanza quiet in-up" style="--d:.2s"><p>Em sẽ kể anh nghe<br>Chuyện con thuyền và biển:</p></div>
-              <div class="stanza in-up" style="--d:.4s"><p>“Từ ngày nào chẳng biết<br>Thuyền nghe lời biển khơi<br>Cánh hải âu, sóng biếc<br>Đưa thuyền đi muôn nơi</p></div>
-              <div class="stanza in-up" style="--d:.6s"><p>Lòng thuyền nhiều khát vọng<br>Và tình biển bao la<br>Thuyền đi hoài không mỏi<br>Biển vẫn xa... còn xa...</p></div>
+        <h2 class="in-left">Văn bản bài thơ</h2>
+        <div class="content" style="justify-content: flex-start; padding-top: 22px;">
+          <div class="poem3">
+            <div class="col">
+              <h3 class="in-fade" style="--d:.2s">Phiên âm</h3>
+              <div class="stanza in-up" style="--d:.3s"><p>Tây dương thiếu phụ y như tuyết,<br>Độc bằng lang kiên toạ minh nguyệt.<br>Khước vọng Nam thuyền đăng hoả minh,<br>Bả duệ nâm nâm hướng lang thuyết.</p></div>
+              <div class="stanza in-up" style="--d:.6s"><p>Nhất uyển đề hồ thủ lãn trì,<br>Dạ hàn vô ná hải phong xuy.<br>Phiên thân cánh sảnh lang phù khởi,<br><span class="last">Khởi thức Nam nhân hữu biệt li.</span></p></div>
             </div>
-            <div>
-              <div class="stanza in-up" style="--d:.8s"><p>Những đêm trăng hiền từ<br>Biển như cô gái nhỏ<br>Thầm thì gửi tâm tư<br>Quanh mạn thuyền sóng vỗ</p></div>
-              <div class="stanza in-up" style="--d:1.0s"><p>Cũng có khi vô cớ<br>Biển ào ạt xô thuyền<br>(Vì tình yêu muôn thuở<br>Có bao giờ đứng yên?)</p></div>
-              <div class="stanza in-up" style="--d:1.2s"><p>Chỉ có thuyền mới hiểu<br>Biển mênh mông nhường nào<br>Chỉ có biển mới biết<br>Thuyền đi đâu, về đâu</p></div>
+            <div class="col dn">
+              <h3 class="in-fade" style="--d:.8s">Dịch nghĩa</h3>
+              <div class="stanza in-up" style="--d:.9s"><p>Người thiếu phụ Tây dương áo trắng như tuyết,<br>Tựa vai chồng ngồi dưới bóng trăng thanh.<br>Nhìn thuyền người Nam thấy đèn lửa sáng,<br>Kéo áo nói rì rầm với chồng.</p></div>
+              <div class="stanza in-up" style="--d:1.2s"><p>Một cốc sữa hững hờ trên tay,<br>Gió bể thổi hơi lạnh ban đêm không chịu nổi.<br>Vươn mình đòi chồng nâng đỡ dậy,<br><span class="last">Há biết người Nam có cảnh biệt li.</span></p></div>
             </div>
-            <div>
-              <div class="stanza in-up" style="--d:1.4s"><p>Những ngày không gặp nhau<br>Biển bạc đầu thương nhớ<br>Những ngày không gặp nhau<br>Lòng thuyền đau – rạn vỡ</p></div>
-              <div class="stanza in-up" style="--d:1.6s"><p>Nếu từ giã thuyền rồi<br>Biển chỉ còn sóng gió”</p></div>
-              <div class="stanza final in-zoom" style="--d:2.1s"><p>Nếu phải cách xa anh<br>Em chỉ còn bão tố.</p></div>
+            <div class="col tho">
+              <h3 class="in-fade" style="--d:1.4s">Dịch thơ</h3>
+              <div class="stanza in-up" style="--d:1.5s"><p>Thiếu phụ Tây dương áo trắng phau,<br>Tựa vai chồng dưới bóng trăng thâu.<br>Ngó thuyền Nam thấy đèn le lói,<br>Kéo áo, rì rầm nói với nhau.</p></div>
+              <div class="stanza in-up" style="--d:1.8s"><p>Hững hờ cốc sữa biếng cầm tay,<br>Gió bể, đêm sương, thổi lạnh thay!<br>Uốn éo đòi chồng nâng đỡ dậy,<br><span class="last">Biết đâu nỗi khách biệt li này.</span></p></div>
             </div>
           </div>
+          <p class="text-sm muted in-fade" style="--d:2.2s; margin-top: 4px;">Bản dịch thơ: Lê Tư Thực, <em>Hợp tuyển thơ văn Việt Nam thế kỉ XVIII – nửa đầu thế kỉ XIX</em>, NXB Văn học, Hà Nội, 1978, tr. 748 – 749.</p>
         </div>
         <aside class="notes">
-          Đọc chậm toàn bài. Chú ý dấu ngoặc kép mở ở câu 3 và đóng sau chữ "sóng gió". Hai câu kết (tô màu) nằm ngoài ngoặc kép.
+          Đọc phiên âm, rồi đọc bản dịch thơ của Lê Tư Thực. Câu kết (tô màu vàng): "Khởi thức Nam nhân hữu biệt li", dịch nghĩa "Há biết người Nam có cảnh biệt li", dịch thơ "Biết đâu nỗi khách biệt li này".
         </aside>
       </section>
 
-      <!-- 6. Mạch cảm xúc (từ đây tới slide 10: câu thơ "morph" từ slide này sang slide kia) -->
+      <!-- 6. Mạch thơ (từ đây tới slide 10: câu thơ "morph" từ slide này sang slide kia) -->
       <section id="flow" data-auto-animate data-sfx="swell">
-        <h2 class="in-left">Mạch cảm xúc dâng lên như sóng</h2>
+        <h2 class="in-left">Mạch thơ: bảy câu nhìn người, một câu nhìn mình</h2>
         <div class="content">
           <div class="flow-chart">
             <svg viewBox="0 0 1152 400" aria-hidden="true">
-              <path class="in-fade" style="--d:1.2s" d="M0 268 C 30 262, 45 254, 60 250 S 230 208, 300 200 S 470 158, 540 150 S 710 108, 780 100 S 940 50, 1000 40 S 1110 30, 1152 34 L1152 400 L0 400 Z" fill="url(#riseFill)"/>
-              <path id="flowCurve" class="draw" style="--len:1400; --d:.2s" d="M0 268 C 30 262, 45 254, 60 250 S 230 208, 300 200 S 470 158, 540 150 S 710 108, 780 100 S 940 50, 1000 40 S 1110 30, 1152 34" stroke="#f2b65a" stroke-width="4" fill="none" stroke-linecap="round"/>
-              <g fill="#0d2433" stroke="#f2b65a" stroke-width="3">
+              <path class="in-fade" style="--d:1.2s" d="M0 262 C 30 258, 45 252, 60 250 S 230 240, 300 235 S 470 220, 540 215 S 710 196, 780 190 S 900 160, 940 100 S 980 40, 1000 40 S 1110 30, 1152 34 L1152 400 L0 400 Z" fill="url(#riseFill)"/>
+              <path id="flowCurve" class="draw" style="--len:1400; --d:.2s" d="M0 262 C 30 258, 45 252, 60 250 S 230 240, 300 235 S 470 220, 540 215 S 710 196, 780 190 S 900 160, 940 100 S 980 40, 1000 40 S 1110 30, 1152 34" stroke="#e8b860" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <g fill="#0a1120" stroke="#e8b860" stroke-width="3">
                 <circle class="in-zoom" style="--d:.5s" cx="60" cy="250" r="9"/>
-                <circle class="in-zoom" style="--d:.9s" cx="300" cy="200" r="9"/>
-                <circle class="in-zoom" style="--d:1.3s" cx="540" cy="150" r="9"/>
-                <circle class="in-zoom" style="--d:1.7s" cx="780" cy="100" r="9"/>
+                <circle class="in-zoom" style="--d:.9s" cx="300" cy="235" r="9"/>
+                <circle class="in-zoom" style="--d:1.3s" cx="540" cy="215" r="9"/>
+                <circle class="in-zoom" style="--d:1.7s" cx="780" cy="190" r="9"/>
               </g>
-              <circle class="glow" cx="1000" cy="40" r="26" fill="#e0674c" opacity=".5"/>
-              <circle class="in-zoom" style="--d:2.1s" cx="1000" cy="40" r="12" fill="#e0674c"/>
+              <circle class="glow" cx="1000" cy="40" r="26" fill="#d2543a" opacity=".5"/>
+              <circle class="in-zoom" style="--d:2.3s" cx="1000" cy="40" r="12" fill="#d2543a"/>
             </svg>
             <canvas class="flow-ride" data-path="#flowCurve" data-ox="40" data-oy="130" width="1232" height="540" aria-hidden="true"></canvas>
-            <div class="flow-label in-up" style="left:46px; top:272px; --d:.6s"><p class="lines">Câu 1 – 2</p><h3>Lời dẫn</h3><p class="desc">Em kể cho anh nghe</p></div>
-            <div class="flow-label in-up" style="left:286px; top:222px; --d:1.0s"><p class="lines">Câu 3 – 18</p><h3>Yêu thương</h3><p class="desc">Gắn bó; lúc dịu dàng, lúc dữ dội</p></div>
-            <div class="flow-label in-up" style="left:526px; top:172px; --d:1.4s"><p class="lines">Câu 19 – 26</p><h3>Hiểu và nhớ</h3><p class="desc">“bạc đầu thương nhớ”, “rạn vỡ”</p></div>
-            <div class="flow-label in-up" style="left:766px; top:122px; --d:1.8s"><p class="lines">Câu 27 – 28</p><h3>Giả định chia lìa</h3><p class="desc">Biển “chỉ còn sóng gió”</p></div>
-            <div class="flow-label peak in-up" style="left:986px; top:80px; width:170px; --d:2.2s"><p class="lines">Câu 29 – 30</p><h3 data-id="ket">Câu kết</h3><p class="desc">Em “chỉ còn bão tố”</p></div>
+            <div class="flow-label in-up" style="left:46px; top:272px; --d:.6s"><p class="lines">Câu 1 – 2</p><h3>Chân dung</h3><p class="desc">Áo trắng như tuyết, tựa vai chồng dưới trăng</p></div>
+            <div class="flow-label in-up" style="left:286px; top:257px; --d:1.0s"><p class="lines">Câu 3 – 4</p><h3>Ngó sang thuyền Nam</h3><p class="desc">Kéo áo, rì rầm với chồng</p></div>
+            <div class="flow-label in-up" style="left:526px; top:237px; --d:1.4s"><p class="lines">Câu 5 – 6</p><h3>Nhàn nhã, nũng nịu</h3><p class="desc">Cốc sữa hững hờ, kêu gió bể lạnh</p></div>
+            <div class="flow-label in-up" style="left:766px; top:212px; width:170px; --d:1.8s"><p class="lines">Câu 7</p><h3>Đòi chồng nâng dậy</h3><p class="desc">“Uốn éo”</p></div>
+            <div class="flow-label peak in-up" style="left:986px; top:80px; width:170px; --d:2.4s"><p class="lines">Câu 8</p><h3 data-id="ket">Câu kết</h3><p class="desc">“Há biết người Nam có cảnh biệt li”</p></div>
           </div>
         </div>
         <aside class="notes">
-          Cảm xúc trong bài dâng lên dần: lời dẫn, yêu thương, hiểu và nhớ, giả định chia lìa, và cao nhất là câu kết. Con thuyền leo dần lên đỉnh sóng: câu kết là đỉnh sóng của bài thơ.
+          Bảy câu đầu là những nét tả rất thực về người thiếu phụ: áo, dáng ngồi, ánh nhìn, cử chỉ. Mạch thơ đi bằng phẳng, như chỉ quan sát.
+          Đến câu 8, mạch thơ bất ngờ ngoặt lên: nhà thơ quay về chính mình. Con thuyền nhỏ đi hết bảy câu mới tới đỉnh: câu kết.
         </aside>
       </section>
 
       <!-- 7. Vị trí câu kết -->
-      <section id="position" data-auto-animate data-sfx="pluck">
-        <h2 data-id="ket">Câu kết: em bước ra khỏi câu chuyện</h2>
+      <section id="position" data-auto-animate data-sfx="seal">
+        <h2 data-id="ket">Câu kết: điểm nhìn quay về “người Nam”</h2>
         <div class="content">
           <div style="display: grid; grid-template-columns: 1fr 90px 1fr; gap: 10px; align-items: center;">
             <div class="panel in-left" style="--d:.2s">
-              <p class="text-sm muted">Trong ngoặc kép: chuyện của thuyền và biển</p>
-              <p class="verse-mid muted" style="margin-top: 8px;">Nếu từ giã thuyền rồi<br>Biển chỉ còn sóng gió<span class="close-quote">”</span></p>
+              <p class="text-sm muted">Câu 1 – 7: nhìn người thiếu phụ Tây dương</p>
+              <p class="verse-mid muted" style="margin-top: 8px; font-size: 20pt !important;">Hững hờ cốc sữa biếng cầm tay…<br>Uốn éo đòi chồng nâng đỡ dậy,</p>
             </div>
             <svg class="in-zoom" style="--d:.9s; width:90px; height:60px;" viewBox="0 0 90 60" aria-hidden="true">
-              <path class="draw" style="--len:120; --d:1s" d="M8 30 Q30 12 45 30 T 80 30" stroke="#f2b65a" stroke-width="4" fill="none" stroke-linecap="round"/>
-              <path d="M70 20 L82 30 L70 40" stroke="#f2b65a" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path class="draw" style="--len:120; --d:1s" d="M8 30 Q30 12 45 30 T 80 30" stroke="#e8b860" stroke-width="4" fill="none" stroke-linecap="round"/>
+              <path d="M70 20 L82 30 L70 40" stroke="#e8b860" stroke-width="4" fill="none" stroke-linecap="round"/>
             </svg>
             <div class="panel warm in-right" style="--d:1.2s">
-              <p class="text-sm lantern">Ngoài ngoặc kép: lời của em</p>
-              <p class="verse-mid" style="margin-top: 8px;"><span data-id="l1">Nếu phải cách xa <mark>anh</mark></span><br><span data-id="l2"><mark>Em</mark> chỉ còn bão tố.</span></p>
+              <p class="text-sm lantern">Câu 8: nhân vật trữ tình lộ diện</p>
+              <p class="verse-mid" style="margin-top: 8px;"><span data-id="l1">Khởi thức <mark class="snap">Nam nhân</mark></span> <span data-id="l2">hữu <mark class="ember">biệt li</mark>.</span></p>
+              <p class="text-sm muted" style="margin-top: 4px;">Há biết người Nam có cảnh biệt li.</p>
             </div>
           </div>
           <ul class="fact-list" style="margin-top: 26px;">
-            <li class="in-up" style="--d:1.8s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Từ <strong>thuyền – biển</strong> sang <strong class="lantern">anh – em</strong>: bỏ hình ảnh ẩn dụ, gọi thẳng người mình yêu.</p></li>
-            <li class="in-up" style="--d:2.2s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Từ <strong>kể chuyện</strong> sang <strong class="lantern">bày tỏ trực tiếp</strong>: cảm xúc đã dâng quá cao, không thể nói vòng.</p></li>
+            <li class="in-up" style="--d:1.9s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Từ <strong>“Tây dương thiếu phụ”</strong> (câu 1) đến <strong class="lantern">“Nam nhân”</strong> (câu 8): bài thơ mở và khép bằng hai con người của hai thế giới.</p></li>
+            <li class="in-up" style="--d:2.3s"><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Từ <strong>tả khách quan</strong> sang <strong class="lantern">bộc lộ trực tiếp</strong>: bảy câu trước hoá thành cái nền tương phản cho nỗi lòng ở câu cuối.</p></li>
           </ul>
         </div>
         <aside class="notes">
-          Dấu ngoặc kép đóng sau "sóng gió": câu chuyện thuyền và biển kết thúc. Hai câu cuối em không mượn hình ảnh nữa mà gọi thẳng "anh", xưng "em".
+          Suốt bảy câu, nhà thơ đứng ngoài quan sát, không một lời bình. Đến câu 8 ông mới xuất hiện, với danh xưng "Nam nhân". Câu đầu là "Tây dương thiếu phụ", câu cuối là "Nam nhân": hai thế giới đặt cạnh nhau.
         </aside>
       </section>
 
-      <!-- 8. Nếu phải cách xa anh: thuyền (anh) trôi dần ra khơi, trái tim (em) ở lại -->
-      <section id="line-1" data-auto-animate data-sfx="heartbeat">
-        <h2 data-id="l1">“Nếu phải cách xa anh”</h2>
+      <!-- 8. Khởi thức Nam nhân: tàu Tây sáng đèn trôi xa dần, thuyền người Nam tiến lại gần -->
+      <section id="line-1" data-auto-animate data-sfx="musicbox">
+        <h2 data-id="l1">“Khởi thức Nam nhân…”</h2>
         <div class="content" style="justify-content: flex-end;">
-          <div class="panel deep">
+          <div class="panel deep" style="max-width: 680px;">
             <div class="word-card fragment rise">
-              <p class="w">Nếu</p>
-              <p>Lời <strong>giả định</strong>: chia xa chưa xảy ra nhưng em đã nghĩ tới. Đó là <strong class="lantern">nỗi lo âu</strong> của người đang yêu rất sâu.</p>
+              <p class="w">Khởi thức<small>há biết, biết đâu</small></p>
+              <p><strong>Câu hỏi tu từ</strong>, không cần trả lời: người thiếu phụ không biết, và cũng không thể biết. Giọng thơ <strong class="lantern">ngậm ngùi, chua xót</strong>.</p>
             </div>
             <div class="word-card fragment rise">
-              <p class="w">phải</p>
-              <p>Bị <strong>buộc</strong> phải xa, ngoài ý muốn. Em không bao giờ muốn rời xa anh.</p>
+              <p class="w">Nam nhân<small>người phương Nam</small></p>
+              <p>Người Việt, tức <strong>chính nhà thơ</strong>. Đặt đối diện “Tây dương thiếu phụ” ở câu 1: ông tự nhìn mình như <strong>người của một đất nước</strong> giữa xứ lạ.</p>
             </div>
             <div class="word-card fragment rise">
-              <p class="w">cách xa anh</p>
-              <p>Xa cả không gian lẫn thời gian. Chữ <strong>“anh”</strong> được gọi thẳng: em đang nói với một con người thật.</p>
+              <p class="w">“nỗi khách”<small>trong bản dịch thơ</small></p>
+              <p>Bản dịch thơ đổi thành <strong>“khách”</strong>: nhấn vào thân phận người lữ thứ, nhưng làm mờ chữ <strong>“Nam”</strong> của nguyên tác.</p>
             </div>
           </div>
-          <p class="teaser" data-id="l2">Em chỉ còn bão tố.</p>
+          <p class="teaser" data-id="l2">hữu biệt li.</p>
         </div>
         <aside class="notes">
-          (Có tiếng tim đập, con thuyền "anh" trôi dần ra xa, sợi chỉ nối với trái tim "em" căng dần.)
-          Bấm để hiện từng chữ. "Nếu" là giả định, chưa xa đã lo. "phải" là bị buộc, ngoài ý muốn. "cách xa anh": em gọi thẳng anh.
+          (Tiếng hộp nhạc phương Tây; tàu Tây sáng đèn trôi xa dần, thuyền người Nam tiến lại gần.)
+          Bấm để hiện từng ý. "Khởi thức" là há biết: câu hỏi tu từ, giọng ngậm ngùi. "Nam nhân" là người Nam, chính nhà thơ, đối lập với "Tây dương thiếu phụ". Bản dịch thơ dùng chữ "khách", nhấn thân phận lữ khách nhưng mất chữ "Nam".
         </aside>
       </section>
 
-      <!-- 9. Em chỉ còn bão tố -->
-      <section id="line-2" data-auto-animate data-sfx="rain gale">
-        <h2 class="in-left">Bão tố trong lòng em</h2>
+      <!-- 9. hữu biệt li -->
+      <section id="line-2" data-auto-animate data-sfx="seawind drizzle monochord">
+        <h2 class="in-left">Nỗi “biệt li” của người Nam</h2>
         <div class="content">
-          <p class="verse-big" data-id="l2" style="text-align: center; margin-bottom: 22px;">Em <mark>chỉ còn</mark> <mark class="ember">bão tố</mark>.</p>
-          <div class="panel deep" style="max-width: 1000px;">
+          <p class="verse-big" data-id="l2" style="margin-bottom: 18px;">hữu <mark class="ember">biệt li</mark>.</p>
+          <div class="panel deep" style="max-width: 700px;">
             <div class="word-card fragment rise">
-              <p class="w">chỉ còn</p>
-              <p>Mọi bình yên, niềm vui đều mất, <strong>chỉ còn lại một thứ duy nhất</strong>. Thiếu anh, cuộc sống của em trống rỗng.</p>
+              <p class="w">hữu<small>có, đang mang</small></p>
+              <p>Chia lìa là <strong>thực tại</strong>, không phải giả định: nó ở ngay trên con thuyền ấy, giữa đêm trăng ấy.</p>
             </div>
             <div class="word-card fragment rise">
-              <p class="w ember">bão tố</p>
-              <p>Ẩn dụ cho giông bão trong lòng: <strong class="ember">đau đớn, hoảng loạn, cô đơn</strong>. Em lấy hiện tượng dữ dội nhất của biển để đo nỗi đau xa cách.</p>
+              <p class="w ember">biệt li</p>
+              <p>Xa <strong>quê hương, đất nước</strong>; xa <strong>gia đình, người thân</strong>; lại mang thân <strong class="ember">tội đồ</strong> đi chuộc lỗi. Nỗi buồn chồng lên nỗi nhục.</p>
+            </div>
+            <div class="word-card fragment rise">
+              <p class="w">lặng lẽ</p>
+              <p>Cả bài chỉ một câu dành cho mình, đặt ở cuối. Nỗi đau <strong>nén lại</strong>, kín đáo, <strong class="lantern">không ai thấu</strong>.</p>
             </div>
           </div>
         </div>
         <aside class="notes">
-          (Mưa, gió, sấm chớp; con thuyền chao đảo trên sóng lớn.) "chỉ còn": mọi thứ khác đều mất. "bão tố": cơn giông trong lòng, đau đớn, hoảng loạn, cô đơn. Con thuyền nhỏ bé giữa bão chính là tâm trạng của em khi phải xa anh.
+          (Gió bể, sương đêm, tiếng đàn bầu; thuyền người Nam lẻ loi, đèn le lói, tàu Tây chỉ còn là chấm sáng xa.)
+          "hữu": chia lìa đang có thật. "biệt li": xa quê, xa nhà, lại là người mang tội. Nỗi buồn ấy chỉ gói trong một câu, nén lại, không ai thấu.
         </aside>
       </section>
 
-      <!-- 10. Tăng cấp & cung bậc -->
-      <section id="levels" data-auto-animate data-sfx="wind">
-        <h2 class="in-left">Từ “sóng gió” đến “bão tố”</h2>
+      <!-- 10. Tương phản & cung bậc -->
+      <section id="levels" data-auto-animate data-sfx="seawind">
+        <h2 class="in-left">Hai thế giới trên một mặt biển</h2>
         <div class="content">
           <div class="grow">
             <figure class="in-left" style="--d:.3s">
-              <canvas data-mini="wind" width="530" height="120" aria-hidden="true"></canvas>
-              <figcaption><p class="text-lg muted">Biển chỉ còn <strong>sóng gió</strong></p></figcaption>
+              <canvas data-mini="sumvay" width="530" height="170" aria-hidden="true"></canvas>
+              <figcaption><p class="text-lg muted">Thiếu phụ: <strong>tựa vai chồng</strong>, đèn sáng</p></figcaption>
             </figure>
-            <p class="arrow in-zoom" style="--d:.8s">→</p>
+            <svg class="arrow in-zoom" style="--d:.8s" viewBox="0 0 70 40" aria-hidden="true"><path d="M8 20 H62 M18 10 L8 20 L18 30 M52 10 L62 20 L52 30" stroke="#e8b860" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <figure>
-              <canvas class="in-right" style="--d:1.1s" data-mini="tempest" width="530" height="120" aria-hidden="true"></canvas>
-              <figcaption><p class="text-lg ember" data-id="l2"><strong>Em chỉ còn bão tố</strong></p></figcaption>
+              <canvas class="in-right" style="--d:1.1s" data-mini="bietli" width="530" height="170" aria-hidden="true"></canvas>
+              <figcaption><p class="text-lg ember" data-id="l2"><strong>Người Nam: biệt li</strong>, đèn le lói</p></figcaption>
             </figure>
           </div>
-          <p class="in-up" style="--d:1.5s; margin-top: 14px;">Cấu trúc lặp <strong class="lantern">“Nếu… chỉ còn…”</strong> tạo thế <strong>tăng cấp</strong>: nỗi đau của người con gái thật lớn hơn nỗi đau của biển.</p>
+          <p class="in-up" style="--d:1.5s; margin-top: 12px;">Thủ pháp <strong class="lantern">tương phản</strong>: càng tả kĩ cảnh sum vầy, êm ấm của người, nỗi lẻ loi của mình càng thấm thía.</p>
           <div class="levels">
-            <div class="level l1 fragment rise" data-sfx="pulse"><h3>Lo âu</h3><p>Chưa xa đã sợ xa: “Nếu”</p></div>
-            <div class="level l2 fragment rise" data-sfx="wind"><h3>Đau đớn, trống trải</h3><p>Mất hết bình yên: “chỉ còn”</p></div>
-            <div class="level l3 fragment rise" data-sfx="rumble"><h3>Giông bão trong lòng</h3><p>Hoảng loạn, cô đơn: “bão tố”</p></div>
-            <div class="level l4 fragment rise" data-sfx="pad"><h3>Tình yêu tuyệt đối</h3><p>Anh là lẽ sống của em</p></div>
+            <div class="level l1 fragment rise" data-sfx="musicbox"><h3>Tò mò, lạ lẫm</h3><p>Ngắm kĩ một lối sống khác</p></div>
+            <div class="level l2 fragment rise" data-sfx="pluck"><h3>Chạnh lòng</h3><p>Người có đôi, mình lẻ bóng</p></div>
+            <div class="level l3 fragment rise" data-sfx="monochord"><h3>Buồn biệt li</h3><p>Xa quê, xa nhà, mang thân tội đồ</p></div>
+            <div class="level l4 fragment rise" data-sfx="nightbell"><h3>Cô đơn, không ai thấu</h3><p>“Khởi thức…”: há ai biết</p></div>
           </div>
         </div>
         <aside class="notes">
-          So với hai câu trước: biển thành em, kể chuyện thành nói thẳng, sóng gió thành bão tố. Đó là phép tăng cấp.
-          Bấm để hiện bốn cung bậc: lo âu, đau đớn trống trải, giông bão trong lòng, và sâu nhất là tình yêu tuyệt đối.
+          So sánh hai bức tranh: người thiếu phụ có chồng bên cạnh, trăng thanh, đèn sáng; người Nam biệt li, đèn le lói. Đó là thủ pháp tương phản.
+          Bấm để hiện bốn cung bậc tâm trạng: tò mò lạ lẫm, chạnh lòng, buồn biệt li, và sâu nhất là nỗi cô đơn không ai thấu hiểu.
         </aside>
       </section>
 
       <!-- 11. Vẻ đẹp & nghệ thuật -->
       <section id="beauty-art" data-transition="zoom">
         <h2 class="in-left">Vẻ đẹp tâm hồn và nghệ thuật</h2>
-        <div class="content" style="justify-content: flex-start; padding-top: 40px;">
+        <div class="content" style="justify-content: flex-start; padding-top: 36px;">
           <div style="display: grid; grid-template-columns: 1fr 1.1fr; gap: 44px; align-items: start;">
             <div class="in-left" style="--d:.3s">
-              <h3>Người phụ nữ trong thơ Xuân Quỳnh</h3>
+              <h3>Nhân vật trữ tình</h3>
               <ul class="fact-list">
-                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Chân thành, dám nói thật</strong> tình yêu của mình</p></li>
-                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Thủy chung</strong>, không thể sống thiếu người mình yêu</p></li>
-                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Yêu hết mình</strong>, mãnh liệt như biển</p></li>
-                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Nữ tính, hay lo âu</strong>: yêu nhiều nên sợ mất</p></li>
+                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Tinh tế, nhạy cảm</strong>: để ý từng cử chỉ nhỏ</p></li>
+                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Nặng lòng</strong> với quê hương, gia đình</p></li>
+                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p><strong>Ý thức về mình</strong>, về dân tộc: “Nam nhân”</p></li>
+                <li><svg class="dot" viewBox="0 0 22 12"><use href="#wavedot"/></svg><p>Nỗi buồn <strong>kín đáo</strong>, nén trong một câu hỏi</p></li>
               </ul>
             </div>
             <div class="in-right" style="--d:.8s">
               <h3>Đặc sắc nghệ thuật</h3>
               <div class="art-grid">
-                <div class="art-item"><h3>Ẩn dụ</h3><p>“Bão tố” là nỗi đau trong lòng</p></div>
-                <div class="art-item"><h3>Lặp cấu trúc</h3><p>“Nếu… chỉ còn…”, tăng cấp</p></div>
-                <div class="art-item"><h3>Lời trực tiếp</h3><p>Từ “thuyền – biển” sang “anh – em”</p></div>
-                <div class="art-item"><h3>Yếu tố tự sự</h3><p>Cả bài là chuyện “em kể anh nghe”</p></div>
-                <div class="art-item"><h3>Thơ năm chữ</h3><p>Câu ngắn, nhịp như sóng vỗ</p></div>
-                <div class="art-item"><h3>Giọng tâm tình</h3><p>Từ ngữ giản dị, như lời thủ thỉ</p></div>
+                <div class="art-item"><h3>Tương phản</h3><p>Sum vầy / biệt li; Tây / Nam</p></div>
+                <div class="art-item"><h3>Câu hỏi tu từ</h3><p>“Khởi thức…”: há biết</p></div>
+                <div class="art-item"><h3>Tả thực</h3><p>Áo trắng, cốc sữa, kéo áo, uốn éo</p></div>
+                <div class="art-item"><h3>Kết bất ngờ</h3><p>7 câu tả người, câu 8 lật về mình</p></div>
+                <div class="art-item"><h3>Đổi vần</h3><p>Khổ 1: tuyết – nguyệt – thuyết; khổ 2: trì – xuy – li</p></div>
+                <div class="art-item"><h3>Hàm súc</h3><p>Ít lời, nhiều dư âm</p></div>
               </div>
             </div>
           </div>
         </div>
         <aside class="notes">
-          Qua câu kết, ta thấy người phụ nữ chân thành, thủy chung, yêu hết mình và hay lo âu.
-          Nghệ thuật: ẩn dụ "bão tố", lặp cấu trúc tăng cấp, lời trực tiếp, yếu tố tự sự, thể thơ năm chữ, giọng tâm tình.
+          Qua câu kết, ta thấy một tâm hồn tinh tế, nặng lòng với quê hương gia đình, ý thức rõ về mình và dân tộc, buồn mà kín đáo.
+          Nghệ thuật: tương phản, câu hỏi tu từ, bút pháp tả thực với những chi tiết đời thường hiếm thấy trong thơ trung đại, kết thúc bất ngờ, đổi vần giữa hai khổ, lời thơ hàm súc.
         </aside>
       </section>
 
       <!-- 12. Liên hệ & thông điệp -->
-      <section id="connect" data-transition="convex" data-sfx="gulls">
+      <section id="connect" data-transition="convex" data-sfx="pipa">
         <h2 class="in-left">Liên hệ và thông điệp</h2>
         <div class="content">
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 26px;">
             <div class="panel warm in-up" style="--d:.3s; display:grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center;">
               <div>
-                <h3>Xuân Quỳnh, <em>Sóng</em> (1967)</h3>
-                <p class="verse-mid" style="font-size: 20pt !important;">Làm sao được tan ra<br>Thành trăm con sóng nhỏ<br>Giữa biển lớn tình yêu<br>Để ngàn năm còn vỗ.</p>
+                <h3>Bạch Cư Dị, <em>Tỳ bà hành</em></h3>
+                <p class="verse-mid">Cùng một lứa bên trời lận đận,<br>Gặp gỡ nhau lọ là quen nhau.</p>
+                <p class="text-sm muted" style="margin-top: 8px;">Người ca nữ và nhà thơ <strong>đồng cảnh</strong> nên hiểu nhau; còn thiếu phụ Tây dương thì <strong>“há biết”</strong>.</p>
               </div>
-              <canvas class="mini" data-mini="song" width="150" height="120" aria-hidden="true"></canvas>
+              <canvas class="mini" data-mini="tyba" width="150" height="120" aria-hidden="true"></canvas>
             </div>
             <div class="panel in-up" style="--d:.6s; display:grid; grid-template-columns: 1fr 150px; gap: 14px; align-items: center;">
               <div>
-                <h3>Ca dao</h3>
-                <p class="verse-mid" style="font-size: 20pt !important;">Thuyền về có nhớ bến chăng<br>Bến thì một dạ khăng khăng đợi thuyền.</p>
-                <p class="text-sm muted" style="margin-top: 8px;">Cô gái trong ca dao lặng lẽ đợi; “em” của Xuân Quỳnh <strong>nói thẳng</strong> tình yêu.</p>
+                <h3>Cao Bá Quát, <em>Sa hành đoản ca</em></h3>
+                <p class="verse-mid">Bãi cát lại bãi cát dài,<br>Đi một bước như lùi một bước.</p>
+                <p class="text-sm muted" style="margin-top: 8px;">Cùng một nỗi <strong>lận đận</strong> trên đường đời của nhà thơ.</p>
               </div>
-              <canvas class="mini" data-mini="ben" width="150" height="120" aria-hidden="true"></canvas>
+              <canvas class="mini" data-mini="baicat" width="150" height="120" aria-hidden="true"></canvas>
             </div>
           </div>
           <div class="chips">
-            <div class="chip in-up" style="--d:1.0s"><p>Tình yêu đẹp cần sự <strong>thấu hiểu</strong></p></div>
-            <div class="chip in-up" style="--d:1.2s"><p>Trân trọng người thân yêu <strong>khi còn bên nhau</strong></p></div>
-            <div class="chip in-up" style="--d:1.4s"><p>Dám <strong>bày tỏ cảm xúc</strong> chân thành, đúng mực</p></div>
-            <div class="chip in-up" style="--d:1.6s"><p>Biến tình cảm thành <strong>động lực</strong> để sống tốt hơn</p></div>
+            <div class="chip in-up" style="--d:1.0s"><p>Trân trọng <strong>gia đình, quê hương</strong> khi còn ở bên</p></div>
+            <div class="chip in-up" style="--d:1.2s"><p>Cởi mở với <strong>văn hoá khác</strong> nhưng giữ bản sắc</p></div>
+            <div class="chip in-up" style="--d:1.4s"><p>Biết <strong>thấu cảm</strong> nỗi buồn của người bên cạnh</p></div>
+            <div class="chip in-up" style="--d:1.6s"><p>Giữ <strong>bản lĩnh</strong> trước nghịch cảnh</p></div>
           </div>
         </div>
         <aside class="notes">
-          Câu kết gợi nhớ bài "Sóng" của chính Xuân Quỳnh và câu ca dao "Thuyền về có nhớ bến chăng". Cô gái ca dao lặng lẽ đợi, còn "em" của Xuân Quỳnh dám nói thẳng.
-          Thông điệp: tình yêu cần thấu hiểu, trân trọng người thân yêu, dám bày tỏ chân thành, biến tình cảm thành động lực.
+          Liên hệ "Tỳ bà hành": Bạch Cư Dị gặp người ca nữ và thấy hai người cùng cảnh lận đận nên thấu hiểu nhau. Ở "Dương phụ hành", người thiếu phụ ở ngay gần mà "há biết" nỗi người Nam: nỗi cô đơn vì thế càng sâu.
+          Liên hệ "Sa hành đoản ca" của chính Cao Bá Quát: hình ảnh con đường cát, đi một bước như lùi một bước, cũng là nỗi lận đận trên đường đời.
+          Thông điệp: trân trọng gia đình quê hương, cởi mở nhưng giữ bản sắc, biết thấu cảm, giữ bản lĩnh.
         </aside>
       </section>
 
       <!-- 13. Tổng kết -->
-      <section id="summary" data-transition="zoom" data-sfx="bell">
+      <section id="summary" data-transition="zoom" data-sfx="nightbell">
         <h2 class="in-left">Tổng kết</h2>
         <div class="content">
           <div class="mindmap">
             <div class="branch in-left" style="--d:.9s">
               <h3>Tâm trạng</h3>
-              <p>Lo âu khi nghĩ tới chia xa</p>
-              <p>Đau đớn, trống trải: “chỉ còn”</p>
-              <p>Giông bão trong lòng: “bão tố”</p>
+              <p>Chạnh lòng trước cảnh sum vầy của người</p>
+              <p>Buồn biệt li: quê hương, gia đình, thân phận</p>
+              <p>Cô đơn, không ai thấu: “Khởi thức…”</p>
               <h3>Ý nghĩa</h3>
-              <p>Khẳng định tình yêu tuyệt đối, thủy chung</p>
+              <p>Tình yêu quê hương, ý thức về dân tộc</p>
             </div>
             <div class="core in-zoom" style="--d:.2s">
               <canvas class="porthole" data-mini="porthole" width="300" height="300" aria-hidden="true"></canvas>
               <svg viewBox="0 0 380 380" aria-hidden="true">
-                <circle cx="190" cy="190" r="160" fill="none" stroke="#3b2a24" stroke-width="18"/>
-                <circle cx="190" cy="190" r="160" fill="none" stroke="#b07a2a" stroke-width="4" stroke-dasharray="2 32"/>
-                <circle cx="190" cy="190" r="182" fill="none" stroke="#f2b65a" stroke-width="2"/>
-                <g class="spin"><circle cx="190" cy="190" r="174" fill="none" stroke="#a9c2c8" stroke-width="2" stroke-dasharray="4 14"/></g>
+                <circle cx="190" cy="190" r="160" fill="none" stroke="#2a1d14" stroke-width="18"/>
+                <circle cx="190" cy="190" r="160" fill="none" stroke="#8a6a3a" stroke-width="4" stroke-dasharray="2 32"/>
+                <circle cx="190" cy="190" r="182" fill="none" stroke="#e8b860" stroke-width="2"/>
+                <g class="spin"><circle cx="190" cy="190" r="174" fill="none" stroke="#d2543a" stroke-width="2" stroke-dasharray="4 14"/></g>
               </svg>
-              <p>“Nếu phải cách xa anh<br>Em chỉ còn bão tố.”</p>
+              <p>“Khởi thức Nam nhân<br>hữu biệt li.”<small>Biết đâu nỗi khách biệt li này.</small></p>
             </div>
             <div class="branch in-right" style="--d:1.3s">
               <h3>Nghệ thuật</h3>
-              <p>Ẩn dụ “bão tố”</p>
-              <p>Lặp cấu trúc, tăng cấp</p>
-              <p>Lời trực tiếp anh – em</p>
+              <p>Tương phản Tây – Nam, sum vầy – biệt li</p>
+              <p>Câu hỏi tu từ</p>
+              <p>Kết bất ngờ, hàm súc</p>
               <h3>Vẻ đẹp</h3>
-              <p>Người phụ nữ chân thành, yêu hết mình</p>
+              <p>Tâm hồn tinh tế, nặng tình, kín đáo</p>
             </div>
           </div>
         </div>
         <aside class="notes">
-          Câu kết chỉ có 10 chữ nhưng chứa lo âu, đau đớn, giông bão trong lòng; sâu xa là lời khẳng định một tình yêu tuyệt đối, thủy chung.
+          Câu kết chỉ có bảy chữ nhưng chứa nỗi chạnh lòng, nỗi buồn biệt li và nỗi cô đơn không ai thấu; sâu xa là tình yêu quê hương và ý thức về dân tộc của một người Việt nơi xứ lạ.
         </aside>
       </section>
 
@@ -395,32 +414,32 @@
           <div class="quiz">
             <div class="q">
               <p class="q-num">Câu 1</p>
-              <p class="q-text">Hình tượng “thuyền” và “biển” trong bài thơ tượng trưng cho ai?</p>
-              <div class="opts">
-                <div class="opt"><b>A</b><span>Người mẹ và đứa con</span></div>
-                <div class="opt"><b>B</b><span>Người lính và quê hương</span></div>
-                <div class="opt"><b>C</b><span>Nhà thơ và bạn đọc</span></div>
-                <div class="opt correct"><b>D</b><span>Anh và em</span></div>
-              </div>
-            </div>
-            <div class="q">
-              <p class="q-num">Câu 2</p>
-              <p class="q-text">Hình ảnh “bão tố” trong câu kết dùng biện pháp tu từ nào?</p>
+              <p class="q-text">Câu kết “Khởi thức Nam nhân hữu biệt li” sử dụng biện pháp tu từ nào?</p>
               <div class="opts">
                 <div class="opt"><b>A</b><span>So sánh</span></div>
-                <div class="opt"><b>B</b><span>Nhân hoá</span></div>
-                <div class="opt correct"><b>C</b><span>Ẩn dụ</span></div>
+                <div class="opt correct"><b>B</b><span>Câu hỏi tu từ</span></div>
+                <div class="opt"><b>C</b><span>Nhân hoá</span></div>
                 <div class="opt"><b>D</b><span>Điệp ngữ</span></div>
               </div>
             </div>
             <div class="q">
-              <p class="q-num">Câu 3</p>
-              <p class="q-text">Cấu trúc nào được lặp lại để tạo thế tăng cấp từ “sóng gió” đến “bão tố”?</p>
+              <p class="q-num">Câu 2</p>
+              <p class="q-text">“Nam nhân” trong câu kết là ai?</p>
               <div class="opts">
-                <div class="opt correct"><b>A</b><span>“Nếu… chỉ còn…”</span></div>
-                <div class="opt"><b>B</b><span>“Những ngày không gặp nhau”</span></div>
-                <div class="opt"><b>C</b><span>“Chỉ có… mới…”</span></div>
-                <div class="opt"><b>D</b><span>“Từ ngày nào chẳng biết”</span></div>
+                <div class="opt"><b>A</b><span>Người chồng của thiếu phụ</span></div>
+                <div class="opt"><b>B</b><span>Người lái tàu Tây</span></div>
+                <div class="opt correct"><b>C</b><span>Nhà thơ, người Việt đang xa quê</span></div>
+                <div class="opt"><b>D</b><span>Người dân nơi tàu ghé</span></div>
+              </div>
+            </div>
+            <div class="q">
+              <p class="q-num">Câu 3</p>
+              <p class="q-text">Thủ pháp nào làm nổi bật nỗi buồn biệt li ở câu kết?</p>
+              <div class="opts">
+                <div class="opt correct"><b>A</b><span>Tương phản cảnh sum vầy của người với cảnh biệt li của mình</span></div>
+                <div class="opt"><b>B</b><span>Liệt kê các cảnh vật trên biển</span></div>
+                <div class="opt"><b>C</b><span>Nói quá về cơn gió bể</span></div>
+                <div class="opt"><b>D</b><span>Ẩn dụ hình ảnh cốc sữa</span></div>
               </div>
             </div>
           </div>
@@ -428,7 +447,7 @@
         </div>
         <aside class="notes">
           Bấm → để hiện đáp án, bấm tiếp để sang câu sau. Có thể bấm chuột vào phương án các bạn chọn: chọn đúng có tiếng chuông, chọn sai có tiếng "è è", rồi đáp án đúng sáng lên.
-          Đáp án: 1D, 2C, 3A.
+          Đáp án: 1B, 2C, 3A.
         </aside>
       </section>
 
@@ -436,11 +455,11 @@
       <section id="thanks" data-transition="fade" data-sfx="wash gulls applause">
         <div class="content">
           <p class="kicker in-up lantern" style="--d:.3s; font-size: 18pt;">Tổ 3</p>
-          <h1 class="in-up" style="--d:.6s">Cảm ơn cô và các bạn đã lắng nghe</h1>
+          <h1 class="in-ink" style="--d:.6s">Cảm ơn cô và các bạn đã lắng nghe</h1>
           <p class="sub in-fade" style="--d:1.3s">Rất mong nhận được câu hỏi và góp ý.</p>
         </div>
-        <p class="footer-note in-fade" style="--d:2s">Nguồn: Wikipedia tiếng Việt (Xuân Quỳnh; Thuyền và biển; ảnh chân dung gốc VnExpress). Cảnh vẽ bằng canvas, âm thanh Web Audio.</p>
-        <aside class="notes">Cảm ơn cô và các bạn đã lắng nghe. Tổ 3 rất mong nhận được câu hỏi và góp ý.</aside>
+        <p class="footer-note in-fade" style="--d:2s">Nguồn: SGK Ngữ văn 11 (văn bản <em>Dương phụ hành</em>; bản dịch thơ Lê Tư Thực, <em>Hợp tuyển thơ văn Việt Nam thế kỉ XVIII – nửa đầu thế kỉ XIX</em>, NXB Văn học, 1978). Tranh minh hoạ vẽ bằng canvas, âm thanh Web Audio.</p>
+        <aside class="notes">Cảm ơn cô và các bạn đã lắng nghe. Tổ 3 rất mong nhận được câu hỏi và góp ý. (Cảnh nền: bình minh, con thuyền quay mũi về phía quê nhà.)</aside>
       </section>
 
     </div>

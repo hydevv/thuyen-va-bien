@@ -1,5 +1,8 @@
 # Hướng dẫn trình chiếu
 
+Đề tài: **Tâm trạng của nhân vật trữ tình qua câu thơ kết bài *Dương phụ hành*** (Cao Bá Quát).
+Văn bản (phiên âm, dịch nghĩa, dịch thơ Lê Tư Thực) chép theo SGK Ngữ văn 11, trang 107.
+
 ## Mở bài
 Nhấp đúp **`index.html`**, bài mở trong trình duyệt (nên dùng Edge hoặc Chrome). Không cần mạng.
 
@@ -16,29 +19,29 @@ Cách khác: nhấp đúp **`MO-BAI-THUYET-TRINH.bat`**, trình duyệt tự m�
 | Esc hoặc O | Xem tổng quan tất cả slide |
 
 ## Hình ảnh và chuyển cảnh
-- Cảnh biển phía sau mọi slide được vẽ bằng code (canvas): trời, trăng, mặt trời, mây, sao, sóng nhiều lớp, hải âu, mưa, chớp. Con thuyền nổi theo đúng con sóng bên dưới nên nhấp nhô và nghiêng tự nhiên.
-- **Morph nền:** khi chuyển slide, cảnh biển biến đổi dần sang cảnh mới (đêm → hoàng hôn → bão → bình minh), con thuyền tự chạy tới vị trí mới.
-- **Morph chữ (slide 1→2 và 6→10):** dòng chữ trượt và đổi cỡ từ slide này sang slide sau. Ví dụ câu "Em chỉ còn bão tố" đi từ slide 7, chờ ở góc slide 8, phóng to thành câu chính ở slide 9, rồi thu nhỏ thành chú thích ở slide 10.
-- Các slide còn lại dùng hiệu ứng chuyển cảnh riêng (phóng to, lật, mờ dần).
-- Ảnh duy nhất là chân dung Xuân Quỳnh ở slide 3 (lấy từ Wikipedia tiếng Việt, gốc VnExpress).
+- Phong cách **thuỷ mặc trên lụa**: trời chàm, núi mực, sương, trăng, vân lụa mờ; điểm nhấn vàng đèn và đỏ son (dấu triện).
+- Toàn bộ cảnh được vẽ bằng code (canvas), không dùng ảnh: tàu Tây sáng đèn có đôi vợ chồng ngồi ở đuôi tàu (vợ áo trắng, cầm cốc sữa); thuyền người Nam buồm cánh dơi, mắt thuyền, đèn le lói, một người ngồi lẻ loi ở mũi. Tàu và thuyền nổi theo đúng con sóng nên nhấp nhô, nghiêng tự nhiên.
+- **Morph nền:** khi chuyển slide, cảnh biến đổi dần sang cảnh mới (đêm trăng → chiều tà → đêm lạnh sương gió → bình minh). Ở slide 8, tàu Tây trôi xa dần còn thuyền người Nam tiến lại gần; ở slide 15, con thuyền quay mũi về quê nhà.
+- **Morph chữ (slide 1→2 và 6→10):** dòng chữ trượt và đổi cỡ từ slide này sang slide sau. Câu kết được tách làm hai: "Khởi thức Nam nhân" (slide 7 → tiêu đề slide 8) và "hữu biệt li" (slide 7 → chờ ở góc slide 8 → phóng to ở slide 9 → thành chú thích ở slide 10).
+- Slide 3 là **tranh minh hoạ** dạng tranh cuộn, không phải chân dung thật của Cao Bá Quát.
 
 ## Âm thanh
-Không có nút bật âm thanh và không có nhạc nền chạy suốt. Một số slide tự phát hiệu ứng riêng:
+Không có nhạc nền chạy suốt. Một số slide tự phát hiệu ứng riêng:
 
 | Slide | Hiệu ứng |
 |---|---|
-| 1. Trang bìa | sóng vỗ, gỗ thuyền kẽo kẹt, hải âu |
+| 1. Trang bìa | sóng vỗ, đàn tranh, tiếng đóng dấu khi con triện "Tổ 3" hiện ra |
 | 3. Tác giả | lật trang |
-| 4. Bài thơ | sóng vỗ |
-| 6. Mạch cảm xúc | sóng dâng theo con thuyền, chuông ngân khi tới đỉnh |
-| 7. Câu kết | gảy dây đàn khi dấu ngoặc kép đóng lại |
-| 8. “Nếu phải cách xa anh” | tim đập (khớp nhịp với trái tim trên hình) |
-| 9. Bão tố | mưa, gió bão; sấm nổ đúng lúc tia chớp loé |
-| 10. Sóng gió → bão tố | gió; mỗi cung bậc có tiếng riêng (tim thắt, gió, sấm xa, hợp âm ấm) |
-| 12. Liên hệ | hải âu |
-| 13. Tổng kết | chuông |
+| 4. Bài thơ | sóng vỗ, gỗ thuyền kẽo kẹt |
+| 6. Mạch thơ | sóng dâng theo con thuyền, chuông ngân khi tới đỉnh |
+| 7. Câu kết | tiếng đóng dấu khi chữ "Nam nhân" hiện ra |
+| 8. "Khởi thức Nam nhân…" | hộp nhạc phương Tây (thế giới của thiếu phụ) |
+| 9. "hữu biệt li" | gió bể, mưa bụi, đàn bầu |
+| 10. Hai thế giới | gió; mỗi cung bậc có tiếng riêng (hộp nhạc, gảy dây, đàn bầu, chuông chùa) |
+| 12. Liên hệ | tì bà (*Tỳ bà hành*) |
+| 13. Tổng kết | chuông chùa xa |
 | 14. Câu hỏi | tiếng "bíp" khi hiện câu hỏi, chuông khi đúng, "è è" khi chọn sai |
-| 15. Cảm ơn | sóng, hải âu, vỗ tay |
+| 15. Cảm ơn | sóng, chim biển, vỗ tay |
 
 Slide 2, 5, 11 để yên lặng cho người nói.
 
@@ -46,16 +49,15 @@ Slide 2, 5, 11 để yên lặng cho người nói.
 
 ## Phần câu hỏi (slide 14)
 Bấm → để hiện đáp án, bấm tiếp để sang câu sau. Có thể bấm chuột vào phương án lớp chọn: đáp án đúng sáng lên, phương án sai rung đỏ.
-Có 3 câu trắc nghiệm. Đáp án: 1D, 2C, 3A.
+Có 3 câu trắc nghiệm. Đáp án: 1B, 2C, 3A.
 
 ## Sửa chữ
-Mở `index.html` bằng Notepad hoặc VS Code và sửa trực tiếp. Màu trời, vị trí thuyền của từng slide nằm trong `js/scene.js` (mục `SCENES`).
+Mở `index.html` bằng Notepad hoặc VS Code và sửa trực tiếp. Màu trời, vị trí tàu và thuyền của từng slide nằm trong `js/scene.js` (mục `SCENES`).
 
 ## Thư mục
 - `index.html`: nội dung 15 slide và ghi chú người trình bày
 - `styles.css`: màu sắc, phông chữ, bố cục, hiệu ứng xuất hiện
-- `js/scene.js`: bộ vẽ cảnh biển, thuyền, morph nền
+- `js/scene.js`: bộ vẽ cảnh thuỷ mặc, tàu Tây, thuyền người Nam, morph nền
 - `js/sound.js`: bộ tạo hiệu ứng âm thanh
 - `js/quiz.js`: phần câu hỏi
-- `assets/xuan-quynh.jpg`: ảnh chân dung tác giả
 - `vendor/`: reveal.js và phông chữ (chạy được khi không có mạng)

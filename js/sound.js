@@ -1,5 +1,5 @@
 /*
- * Hiệu ứng âm thanh cho từng slide – "Thuyền và biển".
+ * Hiệu ứng âm thanh cho từng slide – "Dương phụ hành" (Cao Bá Quát).
  * Mọi âm thanh được tổng hợp bằng Web Audio API, không dùng file ghi âm.
  *
  * Mỗi slide khai báo hiệu ứng bằng data-sfx="tên1 tên2 ...", tự phát khi chuyển tới slide.
@@ -231,7 +231,83 @@
       const vg = ctx.createGain(); vg.gain.value = 40;
       vib.connect(vg).connect(o.frequency); vib.start(t); vib.stop(t + 0.6);
     },
-    gulls(t) { [0.5, 1.0, 2.1].forEach((d) => FX.gull(t + d)); }
+    gulls(t) { [0.5, 1.0, 2.1].forEach((d) => FX.gull(t + d)); },
+
+    /* ----- Âm sắc phương Đông / phương Tây cho bài "Dương phụ hành" ----- */
+    // Một nốt dây gảy: dao động tam giác tắt nhanh + bội âm, có thể luyến (bend) như đàn bầu
+    string(t, f, { peak = 0.12, decay = 1.6, bend = 0, bendAt = 0.25 } = {}) {
+      const o = tone(f, t, { type: 'triangle', peak, attack: 0.004, decay });
+      tone(f * 2, t, { peak: peak * 0.25, attack: 0.004, decay: decay * 0.5 });
+      if (bend) {
+        o.frequency.setValueAtTime(f, t + bendAt);
+        o.frequency.exponentialRampToValueAtTime(f * Math.pow(2, bend / 12), t + bendAt + 0.35);
+      }
+    },
+    // Đàn tranh: lướt ngón trên âm giai ngũ cung rồi ngân một nốt
+    zither(t) {
+      const sc = [293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99];
+      sc.forEach((f, i) => FX.string(t + 0.5 + i * 0.07, f, { peak: 0.06, decay: 1.4 }));
+      FX.string(t + 1.3, 440, { peak: 0.1, decay: 2.4, bend: 2, bendAt: 0.5 });
+    },
+    // Hộp nhạc phương Tây: câu nhạc nhịp ba (thiếu phụ Tây dương)
+    musicbox(t) {
+      const notes = [[659.25, 0], [783.99, 0.28], [1046.5, 0.56], [987.77, 0.98], [783.99, 1.26], [880, 1.54], [783.99, 2.1], [659.25, 2.38], [523.25, 2.66]];
+      notes.forEach(([f, d]) => {
+        tone(f, t + 0.4 + d, { peak: 0.06, attack: 0.002, decay: 0.9 });
+        tone(f * 3, t + 0.4 + d, { peak: 0.012, attack: 0.002, decay: 0.3 });
+      });
+    },
+    // Đàn bầu: vài nốt ngũ cung buồn, luyến xuống (nỗi biệt li)
+    monochord(t) {
+      [[392.0, 0.6, -2], [349.23, 2.2, 0], [311.13, 3.4, -1], [261.63, 4.9, -2]].forEach(([f, d, b]) => {
+        const o = tone(f, t + d, { peak: 0.085, attack: 0.03, decay: 2.2 });
+        const vib = ctx.createOscillator(); vib.frequency.value = 5.2;
+        const vg = ctx.createGain(); vg.gain.value = f * 0.008;
+        vib.connect(vg).connect(o.frequency); vib.start(t + d); vib.stop(t + d + 2.4);
+        if (b) { o.frequency.setValueAtTime(f, t + d + 0.5); o.frequency.exponentialRampToValueAtTime(f * Math.pow(2, b / 12), t + d + 1.2); }
+      });
+    },
+    // Gió bể ban đêm: rít nhẹ, kéo dài (dừng khi rời slide)
+    seawind(t) {
+      const src = ctx.createBufferSource();
+      src.buffer = noise(4, 'white'); src.loop = true;
+      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.1; bp.frequency.value = 650;
+      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.12;
+      const lg = ctx.createGain(); lg.gain.value = 300;
+      lfo.connect(lg).connect(bp.frequency);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 2.5);
+      src.connect(bp).connect(g).connect(bus);
+      src.start(t); lfo.start(t);
+      loops.push({ stop: () => { const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0.0001, n, 0.3); try { src.stop(n + 1.2); lfo.stop(n + 1.2); } catch (e) { /* đã dừng */ } } });
+    },
+    // Mưa bụi, sương đêm: rất nhỏ
+    drizzle(t) {
+      const src = ctx.createBufferSource();
+      src.buffer = noise(4, 'white'); src.loop = true;
+      const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3000;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.025, t + 2);
+      src.connect(hp).connect(g).connect(bus);
+      src.start(t);
+      loops.push({ stop: () => { const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setTargetAtTime(0.0001, n, 0.25); try { src.stop(n + 1); } catch (e) { /* đã dừng */ } } });
+    },
+    // Tì bà: vê (tremolo) rồi gảy hợp âm (Tỳ bà hành)
+    pipa(t) {
+      for (let i = 0; i < 10; i++) FX.string(t + 0.5 + i * 0.06, 440, { peak: 0.035 + i * 0.002, decay: 0.25 });
+      [293.66, 440, 587.33].forEach((f, i) => FX.string(t + 1.2 + i * 0.03, f, { peak: 0.08, decay: 1.8 }));
+    },
+    // Đóng dấu triện: tiếng "cộp" trầm rồi một nốt gảy, khớp lúc con dấu hiện ra (1,5 giây sau khi vào slide)
+    seal(t) {
+      const at = t + 1.5;
+      tone(150, at, { peak: 0.3, attack: 0.003, decay: 0.16, glideTo: 70, glideTime: 0.1 });
+      noiseHit(at, { type: 'brown', filter: 'lowpass', freq: 500, peak: 0.25, attack: 0.003, decay: 0.12, seconds: 0.3 });
+      FX.string(at + 0.12, 523.25, { peak: 0.08, decay: 1.4 });
+    },
+    // Chuông chùa xa: trầm, ngân dài
+    nightbell(t) {
+      [[110, 0.12, 5], [220.5, 0.05, 3.5], [331, 0.03, 2.2], [497, 0.015, 1.4]].forEach(([f, p, d]) => tone(f, t + 0.3, { peak: p, attack: 0.01, decay: d }));
+    }
   };
 
   /* ---------- điều khiển ---------- */
